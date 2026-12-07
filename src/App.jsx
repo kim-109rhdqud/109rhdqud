@@ -13,6 +13,7 @@ import { EditProfileView } from "./pages/EditProfileView";
 import { ScrapsView } from "./pages/ScrapsView";
 import { AdminUsersView } from "./pages/AdminUsersView";
 import { AdminCategoriesView } from "./pages/AdminCategoriesView";
+import { AdminStatsView } from "./pages/AdminStatsView";
 import { CategoriesContext } from "./lib/categoriesContext";
 import { SubmitMemeView } from "./pages/SubmitMemeView";
 import { MySubmissionsView } from "./pages/MySubmissionsView";
@@ -82,6 +83,7 @@ export default function App() {
               <ScrapsView user={user} scraps={scraps} toggleScrap={toggleScrap} setView={setView} memeById={memeById} />
             )}
             {view.name === "admin" && <AdminUsersView user={user} />}
+            {view.name === "adminStats" && <AdminStatsView user={user} setView={setView} />}
             {view.name === "adminCategories" && (
               <AdminCategoriesView user={user} categories={categories} memes={memes} refreshCategories={refreshCategories} />
             )}
@@ -108,7 +110,7 @@ export default function App() {
 
         <footer className="border-t border-neutral-200 mt-16 py-8">
           <div className="max-w-5xl mx-auto px-5 text-xs text-neutral-400">
-            유행도감 · 프로토타입 버전 · 모든 순위·통계·인물 정보는 Mock Data이며 실제 사실이 아닙니다.
+            유행도감
           </div>
         </footer>
       </div>

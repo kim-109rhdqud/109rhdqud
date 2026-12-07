@@ -19,7 +19,7 @@ export function TrendView({ setView, memes }) {
   const [customStart, setCustomStart] = useState("");
   const [customEnd, setCustomEnd] = useState("");
 
-  let list = unifiedRankList(memes, period, customStart, customEnd);
+  let list = unifiedRankList(memes, period);
   if (cat !== "전체") list = list.filter(({ meme }) => meme.categories.includes(cat));
 
   const catOptions = ["전체", ...categories.filter((c) => c.inFilter).map((c) => c.name)].map((c) => ({
@@ -55,12 +55,13 @@ export function TrendView({ setView, memes }) {
         <PillTabs options={catOptions} value={cat} onChange={setCat} variant="outline" />
       </div>
 
-      {period === "custom" && (!customStart || !customEnd) ? (
+      {period === "custom" ? (
         <p className="text-sm text-neutral-400 surface-card p-6 text-center">
-          시작일과 종료일을 선택하면 해당 기간의 순위를 보여줄게.
+          직접 설정한 기간의 순위는 실제 조회·검색 집계가 쌓이면 보여줄게.
         </p>
       ) : (
         <div className="surface-card divide-y divide-neutral-100 overflow-hidden">
+          {list.length === 0 && <p className="p-6 text-center text-sm text-neutral-400">아직 순위 데이터가 없어.</p>}
           {list.map(({ meme, r, ch, isNew, search, buzz }) => (
             <button
               key={meme.id}
@@ -73,7 +74,7 @@ export function TrendView({ setView, memes }) {
                 <div className="text-xs text-neutral-400 mt-0.5 truncate">{meme.oneLiner}</div>
               </div>
               <div className="shrink-0 flex items-center gap-1.5 text-xs text-neutral-500 whitespace-nowrap">
-                <span>검색량 {search}K</span>
+                <span>검색량 {search}</span>
                 <span className="text-neutral-300">·</span>
                 <span>화제성 {buzz}</span>
                 <RankChange ch={ch} isNew={isNew} />
@@ -82,9 +83,6 @@ export function TrendView({ setView, memes }) {
           ))}
         </div>
       )}
-      <p className="text-xs text-neutral-400 mt-3">
-        * 모든 순위·지표는 Mock Data입니다{period === "custom" && " (직접 설정 기간은 임의로 생성된 값)"}.
-      </p>
     </div>
   );
 }

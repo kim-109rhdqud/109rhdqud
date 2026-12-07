@@ -1,5 +1,4 @@
 import { BadgeCheck, Clock } from "lucide-react";
-import { MockTag } from "./MockTag";
 
 /* 목록/카드에서 쓰는 작은 인증마크. 인증 안 된 항목은 그냥 안 보이는 게 맞아서 null 반환.
    브랜드 그라데이션(트렌드)과 구분되게 에메랄드 톤을 써서 "신뢰/검증"이라는 의미를 색으로도 전달함. */
@@ -21,7 +20,6 @@ export function VerificationSection({ verification }) {
       <div className="flex items-center gap-2.5 mb-5">
         <span className="w-1 h-5 rounded-full brand-gradient" />
         <h2 className="font-serif-kr text-xl">에디터 인증</h2>
-        <MockTag />
       </div>
       {verified ? (
         <div className="surface-card p-5 sm:p-6 ring-emerald-200/70">

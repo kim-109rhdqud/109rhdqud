@@ -55,7 +55,7 @@ export async function me() {
 }
 
 // 서버의 Meme 모델(popularity가 buzz/search/usage/trend로 평탄화, rank가 MemeRank[] 배열)을
-// 프론트가 원래 쓰던 src/data/memes.js의 Mock 데이터 형태(popularity 객체, rank가 기간별 키 객체)로 맞춰줌.
+// 프론트가 원래 쓰던 src/data/memes.js의 데이터 형태(popularity 객체, rank가 기간별 키 객체)로 맞춰줌.
 // 이 변환 덕분에 페이지 컴포넌트들은 데이터 출처가 정적 import든 API든 신경 안 써도 됨.
 function normalizeMeme(m) {
   return {
@@ -112,6 +112,19 @@ export function updateVerification(memeId, { verified, sources, copyrightHolder,
 export async function getScraps() {
   const memes = await request("/scraps");
   return memes.map(normalizeMeme);
+}
+
+// 사이트 통계(2026-12-07). 방문·밈 조회 기록은 누구나(실패해도 화면엔 영향 없게 호출부에서 무시), 요약은 관리자 전용.
+export function recordVisit() {
+  return request("/stats/visit", { method: "POST" });
+}
+
+export function recordMemeView(memeId) {
+  return request(`/stats/meme-view/${memeId}`, { method: "POST" });
+}
+
+export function getStatsSummary(days) {
+  return request(`/stats/summary?days=${days}`);
 }
 
 // 카테고리(관리자가 관리). 목록은 누구나, 나머지는 관리자 전용.

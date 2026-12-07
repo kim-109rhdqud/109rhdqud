@@ -33,6 +33,7 @@ const ROUTES = [
   { name: "editProfile", pattern: /^\/edit-profile$/, toPath: () => "/edit-profile", fromMatch: () => ({ name: "editProfile" }) },
   { name: "scraps", pattern: /^\/scraps$/, toPath: () => "/scraps", fromMatch: () => ({ name: "scraps" }) },
   { name: "admin", pattern: /^\/admin$/, toPath: () => "/admin", fromMatch: () => ({ name: "admin" }) },
+  { name: "adminStats", pattern: /^\/admin\/stats$/, toPath: () => "/admin/stats", fromMatch: () => ({ name: "adminStats" }) },
   {
     name: "adminCategories",
     pattern: /^\/admin\/categories$/,

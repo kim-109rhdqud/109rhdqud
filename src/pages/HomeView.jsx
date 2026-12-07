@@ -62,6 +62,7 @@ export function HomeView({ setView, memes }) {
           <PillTabs options={PERIODS} value={period} onChange={setPeriod} />
         </div>
         <div className="surface-card divide-y divide-neutral-100 overflow-hidden">
+          {list.length === 0 && <p className="p-6 text-center text-sm text-neutral-400">아직 순위 데이터가 없어.</p>}
           {list.map(({ meme, r, ch, isNew }, i) => (
             <button
               key={meme.id}
@@ -78,14 +79,13 @@ export function HomeView({ setView, memes }) {
               <div className="flex-1 min-w-0">
                 <div className="text-neutral-900 font-medium truncate">{meme.name}</div>
                 <div className="text-xs text-neutral-400 mt-0.5">
-                  검색량 {meme.popularity.search}K · 언급량 +{meme.popularity.buzz}%
+                  화제성 {meme.popularity.buzz} · 검색량 {meme.popularity.search}
                 </div>
               </div>
               <RankChange ch={ch} isNew={isNew} />
             </button>
           ))}
         </div>
-        <p className="text-xs text-neutral-400 mt-3">* 랭킹 수치는 초기 프로토타입용 Mock Data입니다.</p>
       </section>
     </div>
   );

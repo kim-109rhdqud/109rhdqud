@@ -131,7 +131,7 @@ export function DetailView({ id, setView, user, scraps, toggleScrap, memeById, r
 
       {/* 유래와 확산 과정 */}
       <section className="mb-12">
-        <SectionHeading title="유래와 확산 과정" mock />
+        <SectionHeading title="유래와 확산 과정" />
         <div className="relative pl-6 space-y-6">
           <div className="absolute left-[3px] top-1 bottom-1 w-0.5 brand-gradient rounded-full opacity-30" />
           {meme.timeline.map((t, i) => (
@@ -146,7 +146,7 @@ export function DetailView({ id, setView, user, scraps, toggleScrap, memeById, r
 
       {/* 관련 영상 */}
       <section className="mb-12">
-        <SectionHeading title="관련 영상" mock />
+        <SectionHeading title="관련 영상" />
         {meme.relatedVideos.length === 0 ? (
           <p className="text-sm text-neutral-400">등록된 관련 영상이 아직 없어.</p>
         ) : (
@@ -194,7 +194,7 @@ export function DetailView({ id, setView, user, scraps, toggleScrap, memeById, r
 
       {/* 관련 인물 */}
       <section className="mb-12">
-        <SectionHeading title="관련 인물" mock />
+        <SectionHeading title="관련 인물" />
         {meme.relatedPeople.length === 0 ? (
           <p className="text-sm text-neutral-400">확인된 관련 인물 정보가 아직 없어.</p>
         ) : (
@@ -207,7 +207,7 @@ export function DetailView({ id, setView, user, scraps, toggleScrap, memeById, r
                 <div>
                   <div className="text-neutral-900 text-sm font-medium">{p.name}</div>
                   <div className="text-xs text-neutral-500 mt-0.5">{p.reason}</div>
-                  <div className="text-xs text-neutral-400 mt-1">출처: {p.content} · 미확인 정보 포함 가능 (Mock Data)</div>
+                  <div className="text-xs text-neutral-400 mt-1">출처: {p.content}</div>
                 </div>
               </div>
             ))}
@@ -217,7 +217,7 @@ export function DetailView({ id, setView, user, scraps, toggleScrap, memeById, r
 
       {/* 유행 지표 */}
       <section>
-        <SectionHeading title="유행 지표" mock />
+        <SectionHeading title="유행 지표" />
         <div className="surface-card p-5 sm:p-6">
           <div className="space-y-4 max-w-md mb-6">
             <MetricBar label="화제성" value={meme.popularity.buzz} />

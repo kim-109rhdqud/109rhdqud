@@ -3,7 +3,7 @@ import { CategoryTag } from "../components/CategoryTag";
 import { MemeCard } from "../components/MemeCard";
 import { useCategories } from "../lib/categoriesContext";
 
-/* 두 문자열이 얼마나 겹치는 글자를 공유하는지로 대략적인 유사도를 매긴다 (Mock 추천용, 형태소 분석 아님). */
+/* 두 문자열이 얼마나 겹치는 글자를 공유하는지로 대략적인 유사도를 매긴다 (간단한 추천용, 형태소 분석 아님). */
 function similarity(a, b) {
   const setA = new Set(a);
   let shared = 0;
