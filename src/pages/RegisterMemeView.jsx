@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { PlusCircle, Sparkles, Trash2 } from "lucide-react";
 import { createMeme, updateMeme } from "../lib/api";
-import { CATEGORIES } from "../data/memes";
+import { useCategories } from "../lib/categoriesContext";
 import { GRADES } from "../data/grades";
 
 function splitCsv(text) {
@@ -65,6 +65,7 @@ function RowListField({ label, rows, setRows, fields, addLabel }) {
 // 등록과 수정을 같은 폼으로 처리함. editing(기존 밈)이 있으면 수정 모드 — 기존 값으로 채워서 시작하고,
 // 서버가 필드를 통째로 교체하므로 손 안 댄 필드도 그대로 다시 보냄. id는 URL에 쓰여서 수정 불가.
 export function RegisterMemeView({ user, setView, memes, refreshMemes, prefill, editing }) {
+  const categoryNames = useCategories().map((c) => c.name);
   const [id, setId] = useState(editing?.id ?? "");
   const [name, setName] = useState(editing?.name ?? prefill?.name ?? "");
   const [categories, setCategories] = useState(editing?.categories ?? (prefill?.category ? [prefill.category] : []));
@@ -250,7 +251,7 @@ export function RegisterMemeView({ user, setView, memes, refreshMemes, prefill, 
         <div>
           <span className="block text-xs text-neutral-400 mb-1.5">카테고리(1개 이상)</span>
           <div className="flex flex-wrap gap-1.5">
-            {CATEGORIES.map((c) => (
+            {categoryNames.map((c) => (
               <button
                 type="button"
                 key={c}

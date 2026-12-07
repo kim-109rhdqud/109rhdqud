@@ -3,6 +3,7 @@ import {
   logout as apiLogout,
   me,
   getMemes,
+  getCategories,
   getScraps,
   addScrap,
   removeScrap,
@@ -24,6 +25,8 @@ export function useAppState() {
   const [authChecked, setAuthChecked] = useState(false);
   const [memes, setMemes] = useState([]);
   const [memesLoading, setMemesLoading] = useState(true);
+  // 카테고리(관리자가 관리, 서버가 정본). 밈과 같이 받아서 memesLoading이 끝나면 둘 다 준비된 상태가 되게 함.
+  const [categories, setCategories] = useState([]);
   // 스크랩은 이제 서버(DB)가 정본 — 로그인 필요, localStorage엔 더 이상 안 남김.
   const [scraps, setScraps] = useState([]);
   // 최근 본 밈도 스크랩과 동일 패턴: 서버(DB)가 정본, 로그인 시에만 채워짐 —
@@ -38,14 +41,17 @@ export function useAppState() {
   }, []);
 
   useEffect(() => {
-    getMemes()
-      .then(setMemes)
-      .catch(() => setMemes([]))
-      .finally(() => setMemesLoading(false));
+    Promise.all([
+      getMemes().then(setMemes).catch(() => setMemes([])),
+      getCategories().then(setCategories).catch(() => setCategories([])),
+    ]).finally(() => setMemesLoading(false));
   }, []);
 
   // 밈 등록/수정/삭제(에디터·관리자) 직후처럼, 서버에서 바뀐 밈 목록을 화면 새로고침 없이 반영해야 할 때 씀.
   const refreshMemes = () => getMemes().then(setMemes).catch(() => {});
+  // 카테고리 관리 화면에서 추가·수정·삭제 직후 — 이름이 바뀌면 밈 쪽 카테고리도 바뀌니 밈도 같이 다시 받음.
+  const refreshCategories = () =>
+    Promise.all([getCategories().then(setCategories), getMemes().then(setMemes)]).catch(() => {});
 
   useEffect(() => {
     const ids = user ? getScraps().then((list) => list.map((m) => m.id)) : Promise.resolve([]);
@@ -111,6 +117,8 @@ export function useAppState() {
     authChecked,
     memes,
     memesLoading,
+    categories,
+    refreshCategories,
     memeById,
     refreshMemes,
     scraps,

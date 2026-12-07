@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { prisma } from "../lib/prisma.js";
 import { requireAuth, requireEditor } from "../middleware/auth.js";
+import { findUnknownCategories } from "./categories.js";
 
 const router = Router();
 router.use(requireAuth);
@@ -11,6 +12,9 @@ router.post("/", async (req, res, next) => {
     const { name, category, oneLiner, sourceUrl } = req.body;
     if (!name || !category || !oneLiner || !sourceUrl) {
       return res.status(400).json({ error: "밈 이름, 카테고리, 한줄설명, 출처 링크를 모두 입력해줘" });
+    }
+    if ((await findUnknownCategories([category])).length) {
+      return res.status(400).json({ error: "없는 카테고리야" });
     }
     const submission = await prisma.submission.create({
       data: { submittedById: req.user.id, payload: { name, category, oneLiner, sourceUrl } },

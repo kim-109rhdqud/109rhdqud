@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ChevronDown, FileText, Heart, Inbox, LogOut, Megaphone, PlusCircle, Search, Settings, ShieldCheck, UserRound } from "lucide-react";
+import { ChevronDown, FileText, Heart, Inbox, LogOut, Megaphone, PlusCircle, Search, Settings, ShieldCheck, Tags, UserRound } from "lucide-react";
 import { Logo } from "./Logo";
 import { SearchBar } from "./SearchBar";
 
@@ -90,6 +90,14 @@ function UserMenu({ user, setView, onLogout }) {
               className="w-full text-left px-4 py-2.5 text-sm text-neutral-700 hover:bg-neutral-50 flex items-center gap-2.5 transition-colors"
             >
               <ShieldCheck size={15} className="text-neutral-400" /> 사용자 관리
+            </button>
+          )}
+          {user.role === "admin" && (
+            <button
+              onMouseDown={() => setView({ name: "adminCategories" })}
+              className="w-full text-left px-4 py-2.5 text-sm text-neutral-700 hover:bg-neutral-50 flex items-center gap-2.5 transition-colors"
+            >
+              <Tags size={15} className="text-neutral-400" /> 카테고리 관리
             </button>
           )}
           <div className="h-px bg-neutral-100 my-1" />

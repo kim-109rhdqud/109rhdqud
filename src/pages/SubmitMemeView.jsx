@@ -1,11 +1,12 @@
 import { useState } from "react";
 import { Megaphone } from "lucide-react";
 import { createSubmission } from "../lib/api";
-import { CATEGORIES } from "../data/memes";
+import { useCategories } from "../lib/categoriesContext";
 
 export function SubmitMemeView({ user, setView }) {
+  const categoryNames = useCategories().map((c) => c.name);
   const [name, setName] = useState("");
-  const [category, setCategory] = useState(CATEGORIES[0]);
+  const [category, setCategory] = useState(categoryNames[0] ?? "");
   const [oneLiner, setOneLiner] = useState("");
   const [sourceUrl, setSourceUrl] = useState("");
   const [error, setError] = useState("");
@@ -52,7 +53,7 @@ export function SubmitMemeView({ user, setView }) {
           <button
             onClick={() => {
               setName("");
-              setCategory(CATEGORIES[0]);
+              setCategory(categoryNames[0] ?? "");
               setOneLiner("");
               setSourceUrl("");
               setDone(false);
@@ -83,7 +84,7 @@ export function SubmitMemeView({ user, setView }) {
             className="input-field"
           />
           <select value={category} onChange={(e) => setCategory(e.target.value)} className="input-field bg-white">
-            {CATEGORIES.map((c) => (
+            {categoryNames.map((c) => (
               <option key={c} value={c}>
                 {c}
               </option>

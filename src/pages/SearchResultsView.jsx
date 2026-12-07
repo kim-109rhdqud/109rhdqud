@@ -1,7 +1,7 @@
 import { ChevronRight } from "lucide-react";
 import { CategoryTag } from "../components/CategoryTag";
 import { MemeCard } from "../components/MemeCard";
-import { CATEGORIES } from "../data/memes";
+import { useCategories } from "../lib/categoriesContext";
 
 /* 두 문자열이 얼마나 겹치는 글자를 공유하는지로 대략적인 유사도를 매긴다 (Mock 추천용, 형태소 분석 아님). */
 function similarity(a, b) {
@@ -20,12 +20,13 @@ function suggestSimilar(memes, query, count = 4) {
 }
 
 export function SearchResultsView({ query, setView, memes }) {
+  const categoryNames = useCategories().map((c) => c.name);
   const q = query.trim();
   const results = memes.filter(
     (m) => m.name.includes(q) || m.keywords.some((k) => k.includes(q)) || m.oneLiner.includes(q)
   );
   const exact = memes.find((m) => m.name === q);
-  const grouped = CATEGORIES.map((cat) => ({
+  const grouped = categoryNames.map((cat) => ({
     cat,
     items: results.filter((m) => m.categories.includes(cat) && m.id !== exact?.id),
   })).filter((g) => g.items.length > 0);
