@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { PillTabs } from "../components/PillTabs";
 import { RankChange } from "../components/RankChange";
-import { CATEGORIES } from "../data/memes";
+import { useCategories } from "../lib/categoriesContext";
 import { unifiedRankList } from "../data/rank";
 
 const PERIODS = [
@@ -13,6 +13,7 @@ const PERIODS = [
 ];
 
 export function TrendView({ setView, memes }) {
+  const categories = useCategories();
   const [period, setPeriod] = useState("daily");
   const [cat, setCat] = useState("전체");
   const [customStart, setCustomStart] = useState("");
@@ -21,7 +22,7 @@ export function TrendView({ setView, memes }) {
   let list = unifiedRankList(memes, period, customStart, customEnd);
   if (cat !== "전체") list = list.filter(({ meme }) => meme.categories.includes(cat));
 
-  const catOptions = ["전체", ...CATEGORIES.filter((c) => c !== "영상" && c !== "기타")].map((c) => ({
+  const catOptions = ["전체", ...categories.filter((c) => c.inFilter).map((c) => c.name)].map((c) => ({
     key: c,
     label: c,
   }));

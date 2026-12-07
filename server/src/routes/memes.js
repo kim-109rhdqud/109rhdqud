@@ -2,6 +2,7 @@ import { Router } from "express";
 import { Prisma } from "@prisma/client";
 import { prisma } from "../lib/prisma.js";
 import { requireAdmin, requireAuth, requireEditor } from "../middleware/auth.js";
+import { findUnknownCategories } from "./categories.js";
 
 const router = Router();
 
@@ -144,6 +145,9 @@ router.post("/", requireAuth, requireEditor, async (req, res, next) => {
     if (!id) return res.status(400).json({ error: "고유 ID가 비어 있어" });
     const { error, data } = memeDataFromBody(req.body);
     if (error) return res.status(400).json({ error });
+    // 카테고리는 관리자가 DB에서 관리하므로(categories 표) 없는 이름은 거부.
+    const unknown = await findUnknownCategories(data.categories);
+    if (unknown.length) return res.status(400).json({ error: `없는 카테고리야: ${unknown.join(", ")}` });
     if (!ID_PATTERN.test(id)) {
       return res.status(400).json({ error: "고유 ID는 영문 소문자/숫자/하이픈만 쓸 수 있어" });
     }
@@ -227,6 +231,9 @@ router.patch("/:id", requireAuth, requireEditor, async (req, res, next) => {
   try {
     const { error, data } = memeDataFromBody(req.body);
     if (error) return res.status(400).json({ error });
+    // 카테고리는 관리자가 DB에서 관리하므로(categories 표) 없는 이름은 거부.
+    const unknown = await findUnknownCategories(data.categories);
+    if (unknown.length) return res.status(400).json({ error: `없는 카테고리야: ${unknown.join(", ")}` });
     // 자기 자신을 관련 밈으로 거는 건 의미가 없어서 걸러냄.
     data.relatedMemeIds = data.relatedMemeIds.filter((rid) => rid !== req.params.id);
 

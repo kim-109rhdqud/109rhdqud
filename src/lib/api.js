@@ -114,6 +114,27 @@ export async function getScraps() {
   return memes.map(normalizeMeme);
 }
 
+// 카테고리(관리자가 관리). 목록은 누구나, 나머지는 관리자 전용.
+export function getCategories() {
+  return request("/categories");
+}
+
+export function createCategory({ name, color, inFilter }) {
+  return request("/categories", { method: "POST", body: JSON.stringify({ name, color, inFilter }) });
+}
+
+export function updateCategory(id, changes) {
+  return request(`/categories/${id}`, { method: "PATCH", body: JSON.stringify(changes) });
+}
+
+export function deleteCategory(id) {
+  return request(`/categories/${id}`, { method: "DELETE" });
+}
+
+export function reorderCategories(ids) {
+  return request("/categories/order", { method: "PUT", body: JSON.stringify({ ids }) });
+}
+
 export function getUsers() {
   return request("/users");
 }

@@ -9,10 +9,11 @@ import { VerificationBadge, VerificationSection } from "../components/Verificati
 import { VerificationEditForm } from "../components/VerificationEditForm";
 import { GradeBadge } from "../components/GradeBadge";
 import { RecordSection } from "../components/RecordSection";
-import { CATEGORIES } from "../data/memes";
+import { useCategories } from "../lib/categoriesContext";
 import { deleteMeme } from "../lib/api";
 
 export function DetailView({ id, setView, user, scraps, toggleScrap, memeById, refreshMemes }) {
+  const categoryNames = useCategories().map((c) => c.name);
   const meme = memeById(id);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState("");
@@ -37,7 +38,7 @@ export function DetailView({ id, setView, user, scraps, toggleScrap, memeById, r
     }
   };
   const related = meme.relatedMemeIds.map(memeById).filter(Boolean);
-  const relatedGrouped = CATEGORIES.map((cat) => ({
+  const relatedGrouped = categoryNames.map((cat) => ({
     cat,
     items: related.filter((m) => m.categories.includes(cat)),
   })).filter((g) => g.items.length > 0);

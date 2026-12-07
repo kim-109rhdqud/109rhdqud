@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { MemeCard } from "../components/MemeCard";
 import { PillTabs } from "../components/PillTabs";
-import { CATEGORIES } from "../data/memes";
+import { useCategories } from "../lib/categoriesContext";
 
 export function DictionaryView({ setView, memes }) {
+  const categories = useCategories();
   const [sort, setSort] = useState("popular");
   const [cat, setCat] = useState("전체");
   const [q, setQ] = useState("");
@@ -21,7 +22,7 @@ export function DictionaryView({ setView, memes }) {
   if (sort === "alpha") list = [...list].sort((a, b) => a.name.localeCompare(b.name, "ko"));
   if (sort === "registered") list = [...list].sort((a, b) => new Date(b.registeredAt) - new Date(a.registeredAt));
 
-  const catOptions = ["전체", ...CATEGORIES.filter((c) => c !== "영상" && c !== "기타")].map((c) => ({
+  const catOptions = ["전체", ...categories.filter((c) => c.inFilter).map((c) => c.name)].map((c) => ({
     key: c,
     label: c,
   }));
