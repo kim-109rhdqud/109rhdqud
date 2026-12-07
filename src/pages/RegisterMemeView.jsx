@@ -324,7 +324,7 @@ export function RegisterMemeView({ user, setView, memes, refreshMemes, prefill, 
         </label>
 
         <div>
-          <span className="block text-xs text-neutral-400 mb-1.5">유행 지표 (Mock 성격 — 에디터 수동 입력)</span>
+          <span className="block text-xs text-neutral-400 mb-1.5">유행 지표 (에디터 직접 입력)</span>
           <div className="grid grid-cols-3 gap-2 mb-2">
             <label className="block">
               <span className="block text-[11px] text-neutral-400 mb-1">화제성</span>

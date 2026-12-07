@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { MockTag } from "../components/MockTag";
 import { PillTabs } from "../components/PillTabs";
 const ARCHIVE_YEARS = Array.from({ length: 2025 - 2000 + 1 }, (_, i) => 2000 + i);
 const YEAR_OPTIONS = ARCHIVE_YEARS.map((y) => ({ key: y, label: String(y) }));
@@ -26,7 +25,6 @@ export function ArchiveView({ setView, memes }) {
 
       <div className="flex items-center gap-2 mb-1">
         <h2 className="font-serif-kr text-2xl">{year}년 인터넷 연감</h2>
-        <MockTag />
       </div>
       <p className="text-sm text-neutral-400 mb-6">그 해 대한민국 인터넷을 채웠던 흐름을 월별로 정리했어.</p>
 
@@ -54,7 +52,7 @@ export function ArchiveView({ setView, memes }) {
         })}
       </div>
       <p className="text-xs text-neutral-400 mt-3">
-        * ○○는 아직 기록이 등록되지 않은 달이야. 채워진 항목도 프로토타입용 Mock Data라 실제 역사적 사실이 아니야.
+        * ○○는 아직 기록이 등록되지 않은 달이야.
       </p>
     </div>
   );

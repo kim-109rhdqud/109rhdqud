@@ -4,6 +4,8 @@ import {
   me,
   getMemes,
   getCategories,
+  recordVisit,
+  recordMemeView,
   getScraps,
   addScrap,
   removeScrap,
@@ -11,6 +13,18 @@ import {
   recordRecentlyViewed,
 } from "../lib/api";
 import { pathToView, viewToPath } from "../lib/routes";
+
+// 이 브라우저 세션에서 처음이면 true를 돌려주고 표시해둠(통계 중복 집계 방지용).
+function onceThisSession(key) {
+  try {
+    const k = `trendbook:${key}`;
+    if (sessionStorage.getItem(k)) return false;
+    sessionStorage.setItem(k, "1");
+  } catch {
+    /* 저장소를 못 쓰는 환경이면 그냥 셈 */
+  }
+  return true;
+}
 
 function viewFromLocation() {
   return pathToView(window.location.pathname, new URLSearchParams(window.location.search));
@@ -40,6 +54,12 @@ export function useAppState() {
     });
   }, []);
 
+  // 사이트 통계용 방문 기록: 브라우저 세션(탭)당 한 번만. sessionStorage는 중복 방지 표시용으로만 쓰고,
+  // 막혀 있거나 비어 있어도(시크릿 모드 등) 그냥 한 번 더 세는 것뿐이라 try/catch로 조용히 넘김.
+  useEffect(() => {
+    if (onceThisSession("visited")) recordVisit().catch(() => {});
+  }, []);
+
   useEffect(() => {
     Promise.all([
       getMemes().then(setMemes).catch(() => setMemes([])),
@@ -62,6 +82,14 @@ export function useAppState() {
     const ids = user ? getRecentlyViewed().then((list) => list.map((m) => m.id)) : Promise.resolve([]);
     ids.then(setRecentlyViewed).catch(() => setRecentlyViewed([]));
   }, [user]);
+
+  // 밈 상세 조회 기록(통계·나중의 실제 트렌드 집계용): 같은 세션에서 같은 밈은 한 번만. 직접 링크로 들어온 경우도
+  // 세야 해서 setView가 아니라 view가 바뀔 때마다 봄.
+  useEffect(() => {
+    if (view.name === "detail" && view.id && onceThisSession(`viewed:${view.id}`)) {
+      recordMemeView(view.id).catch(() => {});
+    }
+  }, [view.name, view.id]);
 
   // 브라우저 뒤로가기(popstate)로 view가 바뀔 때는 URL이 이미 맞는 상태라 history를 다시 안 건드림 —
   // 그래서 실제 화면 갱신 로직은 따로 빼서 setView(사용자 액션)와 여기 둘 다에서 씀.

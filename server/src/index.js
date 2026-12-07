@@ -9,6 +9,7 @@ import submissionRoutes from "./routes/submissions.js";
 import userRoutes from "./routes/users.js";
 import recentlyViewedRoutes from "./routes/recentlyViewed.js";
 import categoryRoutes from "./routes/categories.js";
+import statsRoutes from "./routes/stats.js";
 
 const app = express();
 
@@ -40,6 +41,7 @@ app.use("/submissions", submissionRoutes);
 app.use("/users", userRoutes);
 app.use("/recently-viewed", recentlyViewedRoutes);
 app.use("/categories", categoryRoutes);
+app.use("/stats", statsRoutes);
 
 app.use((req, res) => {
   res.status(404).json({ error: "존재하지 않는 경로야" });

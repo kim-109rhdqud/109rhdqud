@@ -98,6 +98,7 @@ model Meme {
   ranks        MemeRank[]
   scraps       Scrap[]
   recentlyViewed RecentlyViewed[]
+  dailyViews   MemeDailyView[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -160,6 +161,26 @@ model RecentlyViewed {
 
   @@unique([userId, memeId])
   @@map("recently_viewed")
+}
+
+// 사이트 통계용 집계(2026-12-07, 관리자 "사이트 통계" 화면). 개인 정보는 안 남기고 날짜별 숫자만 셈.
+// date는 한국 시간 기준 "YYYY-MM-DD" 문자열 — 하루 경계를 KST로 맞추려고 DateTime 대신 문자열.
+// 증가는 INSERT ... ON CONFLICT DO UPDATE로 원자적으로(server/src/routes/stats.js).
+model DailyVisit {
+  date  String @id
+  count Int    @default(0)
+
+  @@map("daily_visits")
+}
+
+model MemeDailyView {
+  meme   Meme   @relation(fields: [memeId], references: [id], onDelete: Cascade)
+  memeId String
+  date   String
+  count  Int    @default(0)
+
+  @@id([memeId, date])
+  @@map("meme_daily_views")
 }
 
 // 밈 카테고리(2026-12-07, 관리자가 화면에서 추가·수정·삭제). 원래 프론트 코드에 고정 배열로 있던 걸 DB로 옮김.
