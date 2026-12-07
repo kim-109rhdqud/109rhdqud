@@ -66,7 +66,9 @@
 - 실제 통계·인물·영상 데이터가 아닌 섹션에는 `<MockTag />`로 "Mock Data" 표시를 붙임(이제 amber 톤 pill 스타일)
 
 ## 데이터
+- **2026-12-07 운영 DB의 예시(Mock) 밈 9개와 연결 데이터(순위·인증·스크랩·최근 본 기록·제보)를 전부 삭제함** — 진짜 데이터(창화의 과거 밈 조사)만 넣기 위해. 회원 3명은 유지. 그래서 운영 사이트는 현재 밈 0개이고, 홈 TOP 5·트렌드 순위는 비어 보임(새로 등록하는 밈엔 `meme_ranks`가 없어서 실제 트렌드 집계가 생기기 전까지 계속 빈 상태 — 의도된 상태, 사용자가 비어 있어도 된다고 함). 예시 데이터는 레포의 `src/data/memes.js`(시드)에 그대로 있으니 로컬 테스트용으론 계속 씀.
 - 밈 데이터는 이제 백엔드 DB(`memes` 테이블)가 정본 — 프론트는 앱 로드 시 `GET /memes`로 한 번 fetch해서 전역 상태(`useAppState`의 `memes`)로 들고 있고, `memeById`도 그 배열에서 찾는 파생 함수임. `src/data/memes.js`의 `MEMES`/`memeById`는 이제 프론트가 안 쓰고 `server/prisma/seed.js`(DB 재시드용) 전용으로만 남아있음 — 지우면 안 됨.
+- 카테고리는 유행어·상품·인물·챌린지·영상·기타(2026-12-07 "밈" 제거 — 사이트 전체가 밈이라 상위 개념, 창화 피드백 "밈 › 유행어" 구조와 같은 방향).
 - 각 밈에 `verification` 필드(`{ verified, sources, copyrightHolder?, reviewedBy?, reviewedAt?, changeLog }`)가 있음 — STRATEGY.md 2-3에서 정한 인증마크 체크리스트를 담음. `<VerificationBadge />`/`<VerificationSection />`이 이 필드를 읽어서 표시.
 - 아카이브 등급·기록 필드(`grade`/`firstRecord`/`peak`/`spreadPath`/`sourceLinks`/`unverified`)는 2026-10-24 기준 전부 비어 있음 — 과거 밈 후보 조사(노션 "데이터 수집 방안" 2단계)에서 채울 예정. 연도별 아카이브 화면은 아직 `timeline`의 `date` 문자열로 연/월을 매칭함(`firstRecord`로 바꾸는 건 데이터가 채워진 뒤).
 - 랭킹은 `period`(daily/weekly/monthly/yearly)별로 `rank` 필드에 미리 정의됨. "직접 설정" 기간은 문자열 해시 기반 결정론적 의사난수로 즉석 생성(`customRankList`) — 실제 데이터 아님.
