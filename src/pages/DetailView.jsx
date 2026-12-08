@@ -43,6 +43,26 @@ export function DetailView({ id, setView, user, scraps, toggleScrap, memeById, r
     items: related.filter((m) => m.categories.includes(cat)),
   })).filter((g) => g.items.length > 0);
 
+
+  // 관련 키워드 = 태그. 누르면 같은 키워드를 가진 밈을 검색 결과로 모아 보여줌.
+  const keywordPills =
+    meme.keywords.length > 0 ? (
+      <span className="flex flex-wrap gap-1.5">
+        {meme.keywords.map((k) => (
+          <button
+            key={k}
+            onClick={() => setView({ name: "search", query: k })}
+            title={`'${k}' 키워드가 있는 밈 모아 보기`}
+            className="text-xs bg-violet-50 text-violet-700 rounded-full px-2.5 py-1 hover:bg-violet-100 transition-colors"
+          >
+            #{k}
+          </button>
+        ))}
+      </span>
+    ) : (
+      <span className="text-neutral-400">없음</span>
+    );
+
   return (
     <div className="max-w-3xl mx-auto px-5 py-10">
       {/* 밈은 유행어·상품·인물 등을 다 포괄하는 상위 개념 — "밈 › 유행어"처럼 위치를 보여줌(창화 피드백). */}
@@ -96,7 +116,7 @@ export function DetailView({ id, setView, user, scraps, toggleScrap, memeById, r
           ["주요 플랫폼", meme.platforms.join(", ")],
           ["현재 화제성", `${meme.popularity.buzz} / 100`],
           ["카테고리", meme.categories.join(", ")],
-          ["관련 키워드", meme.keywords.join(", ")],
+          ["관련 키워드", keywordPills],
         ].map(([label, value]) => (
           <div key={label} className="bg-white p-4">
             <div className="text-xs text-neutral-400 mb-1">{label}</div>
