@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Megaphone } from "lucide-react";
+import { Field } from "../components/Field";
 import { createSubmission } from "../lib/api";
 import { useCategories } from "../lib/categoriesContext";
 
@@ -68,44 +69,44 @@ export function SubmitMemeView({ user, setView }) {
   }
 
   return (
-    <div className="max-w-sm mx-auto px-5 py-16">
-      <h1 className="font-serif-kr text-3xl mb-1 flex items-center gap-2">
-        <Megaphone size={22} className="text-violet-500" /> 밈 제보하기
-      </h1>
-      <p className="text-sm text-neutral-400 mb-8">요즘 뜨는 밈·유행어·상품을 알려줘. 에디터가 검토 후 등록할게.</p>
+    <div className="max-w-md mx-auto px-5 py-12">
+      <p className="text-xs font-medium tracking-wider text-violet-600 mb-2">제보</p>
+      <h1 className="font-serif-kr text-3xl mb-2">밈 제보하기</h1>
+      <p className="text-sm text-neutral-500 mb-8">요즘 뜨는 밈·유행어·상품을 알려줘. 에디터가 검토 후 등록할게.</p>
 
       <div className="surface-card p-6 sm:p-7">
-        <form onSubmit={submit} className="space-y-3">
-          <input
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            placeholder="밈 이름"
-            required
-            className="input-field"
-          />
-          <select value={category} onChange={(e) => setCategory(e.target.value)} className="input-field bg-white">
-            {categoryNames.map((c) => (
-              <option key={c} value={c}>
-                {c}
-              </option>
-            ))}
-          </select>
-          <textarea
-            value={oneLiner}
-            onChange={(e) => setOneLiner(e.target.value)}
-            placeholder="한줄 설명"
-            required
-            rows={3}
-            className="input-field resize-none"
-          />
-          <input
-            value={sourceUrl}
-            onChange={(e) => setSourceUrl(e.target.value)}
-            type="url"
-            placeholder="출처 링크 (원본 게시물/영상 등)"
-            required
-            className="input-field"
-          />
+        <form onSubmit={submit} className="space-y-4">
+          <Field label="밈 이름">
+            <input value={name} onChange={(e) => setName(e.target.value)} placeholder="예: 킹받네" required className="input-field" />
+          </Field>
+          <Field label="카테고리">
+            <select value={category} onChange={(e) => setCategory(e.target.value)} className="input-field bg-white">
+              {categoryNames.map((c) => (
+                <option key={c} value={c}>
+                  {c}
+                </option>
+              ))}
+            </select>
+          </Field>
+          <Field label="한 줄 설명" hint="무슨 뜻이고 어디서 쓰이는지 짧게 적어줘.">
+            <textarea
+              value={oneLiner}
+              onChange={(e) => setOneLiner(e.target.value)}
+              required
+              rows={3}
+              className="input-field resize-none"
+            />
+          </Field>
+          <Field label="출처 링크" hint="원본 게시물·영상·기사처럼 확인할 수 있는 주소.">
+            <input
+              value={sourceUrl}
+              onChange={(e) => setSourceUrl(e.target.value)}
+              type="url"
+              placeholder="https://..."
+              required
+              className="input-field"
+            />
+          </Field>
 
           {error && <p className="text-xs text-rose-600 bg-rose-50 rounded-lg px-3 py-2">{error}</p>}
           <button type="submit" disabled={submitting} className="btn-primary w-full mt-2 py-2.5">

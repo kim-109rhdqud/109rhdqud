@@ -2,6 +2,7 @@ import { useState } from "react";
 import { PlusCircle, Sparkles, Trash2 } from "lucide-react";
 import { createMeme, updateMeme } from "../lib/api";
 import { useCategories } from "../lib/categoriesContext";
+import { Field } from "../components/Field";
 import { GRADES } from "../data/grades";
 
 // 등재 기준(창화, 2026-12-08). [기준, 설명]
@@ -18,13 +19,27 @@ function splitCsv(text) {
     .filter(Boolean);
 }
 
+// 등록 폼을 주제별 카드로 나눔(2026-12-08) — 칸이 30개 가까이라 한 덩어리면 어디까지 썼는지 알기 어려움.
+function Section({ title, desc, optional, children }) {
+  return (
+    <section className="surface-card p-5 sm:p-6">
+      <div className="flex items-baseline justify-between gap-3 mb-1">
+        <h2 className="font-serif-kr text-base text-neutral-900">{title}</h2>
+        {optional && <span className="text-[11px] text-neutral-400 shrink-0">선택</span>}
+      </div>
+      {desc && <p className="text-xs text-neutral-400 mb-5">{desc}</p>}
+      <div className="space-y-4">{children}</div>
+    </section>
+  );
+}
+
 // 타임라인/관련 영상/관련 인물처럼 "행을 추가/삭제하는 목록" UI를 한 군데서 재사용.
 function RowListField({ label, rows, setRows, fields, addLabel }) {
   const emptyRow = Object.fromEntries(fields.map((f) => [f.key, ""]));
   return (
     <div>
       <div className="flex items-center justify-between mb-2">
-        <span className="block text-xs text-neutral-400">{label}</span>
+        <span className="block text-xs font-medium text-neutral-600">{label}</span>
         <button
           type="button"
           onClick={() => setRows([...rows, emptyRow])}
@@ -34,12 +49,12 @@ function RowListField({ label, rows, setRows, fields, addLabel }) {
         </button>
       </div>
       {rows.length === 0 ? (
-        <p className="text-xs text-neutral-400">아직 추가된 항목이 없어(선택 사항).</p>
+        <p className="text-xs text-neutral-400 rounded-xl border border-dashed border-neutral-200 px-3 py-2.5">아직 없어.</p>
       ) : (
         <div className="space-y-2">
           {rows.map((row, i) => (
             <div key={i} className="flex items-start gap-2 bg-neutral-50 rounded-xl p-2.5">
-              <div className={`flex-1 grid gap-1.5 ${fields.length === 3 ? "grid-cols-3" : "grid-cols-2"}`}>
+              <div className={`flex-1 grid gap-1.5 ${fields.length === 3 ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}>
                 {fields.map((f) => (
                   <input
                     key={f.key}
@@ -224,9 +239,10 @@ export function RegisterMemeView({ user, setView, memes, refreshMemes, prefill, 
   }
 
   return (
-    <div className="max-w-2xl mx-auto px-5 py-10">
-      <h1 className="font-serif-kr text-3xl mb-1">{editing ? "밈 수정" : "밈 등록"}</h1>
-      <p className="text-sm text-neutral-400 mb-8">
+    <div className="max-w-3xl mx-auto px-5 py-10">
+      <p className="text-xs font-medium tracking-wider text-violet-600 mb-2">에디터</p>
+      <h1 className="font-serif-kr text-3xl sm:text-4xl mb-2">{editing ? "밈 수정" : "밈 등록"}</h1>
+      <p className="text-sm text-neutral-500 mb-8">
         {editing
           ? `"${editing.name}"의 내용을 고쳐서 저장해.`
           : prefill
@@ -243,129 +259,97 @@ export function RegisterMemeView({ user, setView, memes, refreshMemes, prefill, 
         </div>
       )}
 
-      <form onSubmit={submit} className="surface-card p-6 sm:p-7 space-y-5">
-        <div className="grid sm:grid-cols-2 gap-3">
-          <label className="block">
-            <span className="block text-xs text-neutral-400 mb-1.5">
-              {editing ? "고유 ID(링크가 깨지지 않게 수정 불가)" : "고유 ID(영문 소문자, URL에 씀)"}
-            </span>
-            <input
-              value={id}
-              onChange={(e) => setId(e.target.value)}
-              placeholder="예: ddujjonkku"
-              required
-              disabled={!!editing}
-              className="input-field disabled:text-neutral-400 disabled:cursor-not-allowed"
-            />
-          </label>
-          <label className="block">
-            <span className="block text-xs text-neutral-400 mb-1.5">이름</span>
-            <input value={name} onChange={(e) => setName(e.target.value)} required className="input-field" />
-          </label>
-        </div>
-
-        <div>
-          <span className="block text-xs text-neutral-400 mb-1.5">카테고리(1개 이상)</span>
-          <div className="flex flex-wrap gap-1.5">
-            {categoryNames.map((c) => (
-              <button
-                type="button"
-                key={c}
-                onClick={() => toggleCategory(c)}
-                className={`pill ring-1 transition-colors ${
-                  categories.includes(c)
-                    ? "bg-violet-100 text-violet-700 ring-violet-300"
-                    : "bg-white text-neutral-500 ring-neutral-200"
-                }`}
-              >
-                {c}
-              </button>
-            ))}
+      <form onSubmit={submit} className="space-y-5">
+        <Section title="기본 정보" desc="이름과 분류. 목록 카드와 상세 화면 맨 위에 나와.">
+          <div className="grid sm:grid-cols-2 gap-4">
+            <Field label="이름">
+              <input value={name} onChange={(e) => setName(e.target.value)} required className="input-field" />
+            </Field>
+            <Field label="고유 ID" hint={editing ? "링크가 깨지지 않게 바꿀 수 없어." : "영문 소문자. 주소(/meme/...)에 쓰여."}>
+              <input
+                value={id}
+                onChange={(e) => setId(e.target.value)}
+                placeholder="예: ddujjonkku"
+                required
+                disabled={!!editing}
+                className="input-field disabled:text-neutral-400 disabled:cursor-not-allowed"
+              />
+            </Field>
           </div>
-        </div>
+          <div>
+            <span className="block text-xs font-medium text-neutral-600 mb-1.5">카테고리 (1개 이상)</span>
+            <div className="flex flex-wrap gap-1.5">
+              {categoryNames.map((c) => (
+                <button
+                  type="button"
+                  key={c}
+                  onClick={() => toggleCategory(c)}
+                  aria-pressed={categories.includes(c)}
+                  className={`rounded-full px-3 py-1.5 text-xs font-medium ring-1 transition-colors ${
+                    categories.includes(c)
+                      ? "bg-violet-600 text-white ring-violet-600"
+                      : "bg-white text-neutral-600 ring-neutral-200 hover:ring-neutral-400"
+                  }`}
+                >
+                  {c}
+                </button>
+              ))}
+            </div>
+          </div>
+          <Field label="한 줄 소개" hint="카드와 제목 아래에 나오는 짧은 설명.">
+            <input value={oneLiner} onChange={(e) => setOneLiner(e.target.value)} required className="input-field" />
+          </Field>
+          <Field label="관련 키워드" hint="콤마로 구분. 태그처럼 쓰여서 밈 사전 필터와 검색에 걸려.">
+            <input value={keywords} onChange={(e) => setKeywords(e.target.value)} placeholder="예: 감정표현, 예능" required className="input-field" />
+          </Field>
+        </Section>
 
-        <input value={oneLiner} onChange={(e) => setOneLiner(e.target.value)} placeholder="한 줄 소개" required className="input-field" />
-        <input
-          value={oneLineSummary}
-          onChange={(e) => setOneLineSummary(e.target.value)}
-          placeholder="한 줄 요약(상세 페이지 하단 강조 문구)"
-          required
-          className="input-field"
-        />
-        <textarea
-          value={whatIsIt}
-          onChange={(e) => setWhatIsIt(e.target.value)}
-          placeholder="이게 뭐야?"
-          required
-          rows={2}
-          className="input-field resize-none"
-        />
-        <textarea
-          value={whyPopular}
-          onChange={(e) => setWhyPopular(e.target.value)}
-          placeholder="왜 유행했어?"
-          required
-          rows={2}
-          className="input-field resize-none"
-        />
-        <textarea
-          value={howToUse}
-          onChange={(e) => setHowToUse(e.target.value)}
-          placeholder="어떻게 사용해?"
-          required
-          rows={2}
-          className="input-field resize-none"
-        />
+        <Section title="설명" desc="상세 화면 본문.">
+          <Field label="한 줄 요약" hint="상세 화면 맨 위 강조 칸에 크게 나와.">
+            <input value={oneLineSummary} onChange={(e) => setOneLineSummary(e.target.value)} required className="input-field" />
+          </Field>
+          <Field label="이게 뭐야?">
+            <textarea value={whatIsIt} onChange={(e) => setWhatIsIt(e.target.value)} required rows={3} className="input-field resize-y" />
+          </Field>
+          <Field label="왜 유행했어?">
+            <textarea value={whyPopular} onChange={(e) => setWhyPopular(e.target.value)} required rows={3} className="input-field resize-y" />
+          </Field>
+          <Field label="어떻게 사용해?">
+            <textarea value={howToUse} onChange={(e) => setHowToUse(e.target.value)} required rows={3} className="input-field resize-y" />
+          </Field>
+        </Section>
 
-        <div className="grid sm:grid-cols-2 gap-3">
-          <input
-            value={platforms}
-            onChange={(e) => setPlatforms(e.target.value)}
-            placeholder="주요 플랫폼(콤마 구분, 예: 인스타그램, 틱톡)"
-            required
-            className="input-field"
-          />
-          <input
-            value={period}
-            onChange={(e) => setPeriod(e.target.value)}
-            placeholder="유행 시기(예: 2025.02 ~ 진행중)"
-            required
-            className="input-field"
-          />
-        </div>
-        <input value={keywords} onChange={(e) => setKeywords(e.target.value)} placeholder="관련 키워드(콤마 구분)" required className="input-field" />
-        <label className="block">
-          <span className="block text-xs text-neutral-400 mb-1.5">등록 시점(트렌드 정렬 기준)</span>
-          <input type="date" value={registeredAt} onChange={(e) => setRegisteredAt(e.target.value)} required className="input-field" />
-        </label>
-
-        <div>
-          <span className="block text-xs text-neutral-400 mb-1.5">유행 지표 (에디터 직접 입력)</span>
-          <div className="grid grid-cols-3 gap-2 mb-2">
-            <label className="block">
-              <span className="block text-[11px] text-neutral-400 mb-1">화제성</span>
+        <Section title="유행 정보" desc="언제·어디서 유행했는지와 지표.">
+          <div className="grid sm:grid-cols-2 gap-4">
+            <Field label="유행 시기">
+              <input value={period} onChange={(e) => setPeriod(e.target.value)} placeholder="예: 2025.02 ~ 진행중" required className="input-field" />
+            </Field>
+            <Field label="주요 플랫폼" hint="콤마로 구분.">
+              <input value={platforms} onChange={(e) => setPlatforms(e.target.value)} placeholder="예: 인스타그램, 틱톡" required className="input-field" />
+            </Field>
+          </div>
+          <Field label="등록 시점" hint="새로 등록된 밈 순서를 정할 때 써.">
+            <input type="date" value={registeredAt} onChange={(e) => setRegisteredAt(e.target.value)} required className="input-field sm:max-w-[14rem]" />
+          </Field>
+          <div className="grid grid-cols-3 gap-3">
+            <Field label="화제성">
               <input type="number" min="0" max="100" value={buzz} onChange={(e) => setBuzz(e.target.value)} className="input-field" />
-            </label>
-            <label className="block">
-              <span className="block text-[11px] text-neutral-400 mb-1">검색량</span>
+            </Field>
+            <Field label="검색량">
               <input type="number" min="0" max="100" value={search} onChange={(e) => setSearch(e.target.value)} className="input-field" />
-            </label>
-            <label className="block">
-              <span className="block text-[11px] text-neutral-400 mb-1">사용 빈도</span>
+            </Field>
+            <Field label="사용 빈도">
               <input type="number" min="0" max="100" value={usage} onChange={(e) => setUsage(e.target.value)} className="input-field" />
-            </label>
+            </Field>
           </div>
-          <input
-            value={trend}
-            onChange={(e) => setTrend(e.target.value)}
-            placeholder="관심도 추이(콤마 구분, 2개 이상, 예: 40,52,61,70,78,82)"
-            required
-            className="input-field"
-          />
-        </div>
+          <Field label="관심도 추이" hint="0~100 숫자를 콤마로 2개 이상. 상세 화면의 작은 그래프가 돼.">
+            <input value={trend} onChange={(e) => setTrend(e.target.value)} placeholder="예: 40,52,61,70,78,82" required className="input-field" />
+          </Field>
+        </Section>
 
+        <Section title="유래 · 영상 · 인물" desc="있는 것만 추가해. 비워두면 상세 화면에서 그 구역은 안 보여." optional>
         <RowListField
-          label="유래와 확산 과정 (선택)"
+          label="유래와 확산 과정"
           rows={timeline}
           setRows={setTimeline}
           fields={[
@@ -375,7 +359,7 @@ export function RegisterMemeView({ user, setView, memes, refreshMemes, prefill, 
           addLabel="타임라인 추가"
         />
         <RowListField
-          label="관련 영상 (선택)"
+          label="관련 영상"
           rows={relatedVideos}
           setRows={setRelatedVideos}
           fields={[
@@ -385,7 +369,7 @@ export function RegisterMemeView({ user, setView, memes, refreshMemes, prefill, 
           addLabel="영상 추가"
         />
         <RowListField
-          label="관련 인물 (선택)"
+          label="관련 인물"
           rows={relatedPeople}
           setRows={setRelatedPeople}
           fields={[
@@ -396,16 +380,12 @@ export function RegisterMemeView({ user, setView, memes, refreshMemes, prefill, 
           addLabel="인물 추가"
         />
 
+        </Section>
+
         {/* 아카이브 기록·근거 — "데이터 수집 방안" 양식. 전부 선택이라 지금 유행 중인 밈은 비워두고 등록해도 됨. */}
-        <div className="rounded-xl bg-neutral-50 ring-1 ring-neutral-200/70 p-4 space-y-4">
-          <div>
-            <span className="block text-sm font-medium text-neutral-800">기록과 근거 (선택 · 아카이브용)</span>
-            <span className="block text-xs text-neutral-400 mt-0.5">
-              과거 밈을 검증된 아카이브로 만들 때 채워. 날짜는 2007 / 2007.03 / 2007.03.12 형식.
-            </span>
-          </div>
+        <Section title="기록과 근거" desc="과거 밈을 검증된 아카이브로 만들 때 채워. 날짜는 2007 / 2007.03 / 2007.03.12 형식." optional>
           <label className="block">
-            <span className="block text-xs text-neutral-400 mb-1.5">등급</span>
+            <span className="block text-xs font-medium text-neutral-600 mb-1.5">등급</span>
             <select value={grade} onChange={(e) => setGrade(e.target.value)} className="input-field bg-white">
               <option value="">미분류 (아직 판정 안 함)</option>
               {Object.entries(GRADES).map(([k, g]) => (
@@ -415,7 +395,7 @@ export function RegisterMemeView({ user, setView, memes, refreshMemes, prefill, 
               ))}
             </select>
           </label>
-          <div className="rounded-lg bg-white ring-1 ring-violet-200 p-3">
+          <div className="rounded-lg bg-violet-50/50 ring-1 ring-violet-200 p-4">
             <span className="block text-xs font-medium text-violet-700">대중화 시점 · 등재 연도 기준</span>
             <span className="block text-[11px] text-neutral-400 mt-0.5 mb-1.5">
               언론이 새 현상으로 다루기 시작한 때, 또는 기사 수가 전년보다 크게 늘어난 때. 역사 화면에서 이 날짜의 해·달에 들어가.
@@ -427,7 +407,7 @@ export function RegisterMemeView({ user, setView, memes, refreshMemes, prefill, 
             <input value={popularized.url} onChange={(e) => setPopularized({ ...popularized, url: e.target.value })} placeholder="근거 링크 (선택, https://...)" className="input-field bg-white mt-1.5" />
           </div>
           <div>
-            <span className="block text-xs text-neutral-400 mb-1.5">가장 이른 확인 기록 (참고)</span>
+            <span className="block text-xs font-medium text-neutral-600 mb-1.5">가장 이른 확인 기록 (참고)</span>
             <div className="grid sm:grid-cols-[7rem_1fr] gap-1.5">
               <input value={firstRecord.date} onChange={(e) => setFirstRecord({ ...firstRecord, date: e.target.value })} placeholder="2007.03" className="input-field bg-white" />
               <input value={firstRecord.source} onChange={(e) => setFirstRecord({ ...firstRecord, source: e.target.value })} placeholder="출처 (예: 국립국어원 2007 신어 보고서)" className="input-field bg-white" />
@@ -435,7 +415,7 @@ export function RegisterMemeView({ user, setView, memes, refreshMemes, prefill, 
             <input value={firstRecord.url} onChange={(e) => setFirstRecord({ ...firstRecord, url: e.target.value })} placeholder="출처 링크 (선택, https://...)" className="input-field bg-white mt-1.5" />
           </div>
           <div>
-            <span className="block text-xs text-neutral-400 mb-1.5">정점 시기 (참고)</span>
+            <span className="block text-xs font-medium text-neutral-600 mb-1.5">정점 시기 (참고)</span>
             <div className="grid sm:grid-cols-[7rem_1fr] gap-1.5">
               <input value={peak.date} onChange={(e) => setPeak({ ...peak, date: e.target.value })} placeholder="2007.08" className="input-field bg-white" />
               <input value={peak.evidence} onChange={(e) => setPeak({ ...peak, evidence: e.target.value })} placeholder="근거 (예: 연말 결산 기사 '올해의 유행어' 선정)" className="input-field bg-white" />
@@ -443,7 +423,7 @@ export function RegisterMemeView({ user, setView, memes, refreshMemes, prefill, 
             <input value={peak.url} onChange={(e) => setPeak({ ...peak, url: e.target.value })} placeholder="근거 링크 (선택, https://...)" className="input-field bg-white mt-1.5" />
           </div>
           <label className="block">
-            <span className="block text-xs text-neutral-400 mb-1.5">확산 경로 (콤마 구분, 순서대로)</span>
+            <span className="block text-xs font-medium text-neutral-600 mb-1.5">확산 경로 (콤마 구분, 순서대로)</span>
             <input value={spreadPath} onChange={(e) => setSpreadPath(e.target.value)} placeholder="예: 디시인사이드, 다음 카페, 방송" className="input-field bg-white" />
           </label>
           <RowListField
@@ -457,15 +437,14 @@ export function RegisterMemeView({ user, setView, memes, refreshMemes, prefill, 
             addLabel="링크 추가"
           />
           <label className="block">
-            <span className="block text-xs text-neutral-400 mb-1.5">아직 확인하지 못한 것 (한 줄에 하나)</span>
+            <span className="block text-xs font-medium text-neutral-600 mb-1.5">아직 확인하지 못한 것 (한 줄에 하나)</span>
             <textarea value={unverified} onChange={(e) => setUnverified(e.target.value)} placeholder={"예: 최초 발화자 미확인\n예: 2005년 이전 기록 못 찾음"} rows={2} className="input-field bg-white resize-none" />
           </label>
-        </div>
+        </Section>
 
         {otherMemes.length > 0 && (
-          <div>
-            <span className="block text-xs text-neutral-400 mb-1.5">관련 밈 (선택)</span>
-            <div className="flex flex-wrap gap-1.5 max-h-32 overflow-y-auto">
+          <Section title="관련 밈" desc="같이 보면 좋은 밈을 골라. 상세 화면 아래에 카드로 나와." optional>
+            <div className="flex flex-wrap gap-1.5 max-h-40 overflow-y-auto">
               {otherMemes.map((m) => (
                 <button
                   type="button"
@@ -481,12 +460,13 @@ export function RegisterMemeView({ user, setView, memes, refreshMemes, prefill, 
                 </button>
               ))}
             </div>
-          </div>
+          </Section>
         )}
 
         {!editing && (
-          <fieldset className="rounded-xl ring-1 ring-neutral-200 p-4">
-            <legend className="px-1 text-sm font-medium text-neutral-800">등재 기준 확인</legend>
+          <fieldset className="surface-card p-5 sm:p-6 ring-1 ring-violet-200/70">
+            <legend className="sr-only">등재 기준 확인</legend>
+            <h2 className="font-serif-kr text-base text-neutral-900 mb-1">등재 기준 확인</h2>
             <p className="text-xs text-neutral-400 mb-3">셋 다 해당돼야 등록해. 애매하면 노션 "과거 밈 조사"에 먼저 올려두고 같이 판단하자.</p>
             <div className="space-y-2">
               {CRITERIA.map(([title, hint], i) => (
@@ -508,7 +488,7 @@ export function RegisterMemeView({ user, setView, memes, refreshMemes, prefill, 
         )}
 
         {error && <p className="text-xs text-rose-600 bg-rose-50 rounded-lg px-3 py-2">{error}</p>}
-        <button type="submit" disabled={submitting} className="btn-primary w-full py-2.5">
+        <button type="submit" disabled={submitting} className="btn-primary w-full py-3">
           {editing ? (submitting ? "저장 중..." : "수정 저장") : submitting ? "등록 중..." : "밈으로 등록하기"}
         </button>
       </form>
