@@ -2,6 +2,7 @@ import { ChevronRight } from "lucide-react";
 import { CategoryTag } from "../components/CategoryTag";
 import { MemeCard } from "../components/MemeCard";
 import { useCategories } from "../lib/categoriesContext";
+import { searchMemes } from "../lib/search";
 
 /* 두 문자열이 얼마나 겹치는 글자를 공유하는지로 대략적인 유사도를 매긴다 (간단한 추천용, 형태소 분석 아님). */
 function similarity(a, b) {
@@ -22,9 +23,7 @@ function suggestSimilar(memes, query, count = 4) {
 export function SearchResultsView({ query, setView, memes }) {
   const categoryNames = useCategories().map((c) => c.name);
   const q = query.trim();
-  const results = memes.filter(
-    (m) => m.name.includes(q) || m.keywords.some((k) => k.includes(q)) || m.oneLiner.includes(q)
-  );
+  const results = searchMemes(memes, q);
   const exact = memes.find((m) => m.name === q);
   const grouped = categoryNames.map((cat) => ({
     cat,
