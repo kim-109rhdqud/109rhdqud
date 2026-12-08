@@ -129,11 +129,12 @@ function FacetGroup({ title, options, selected, onToggle, onClear, initial = 6, 
   );
 }
 
-export function DictionaryView({ setView, memes, user }) {
+// initialCat: 홈 "카테고리로 둘러보기"에서 넘어올 때 그 카테고리를 미리 체크(URL엔 안 실림).
+export function DictionaryView({ setView, memes, user, initialCat }) {
   const categories = useCategories();
   const [sort, setSort] = useState("popular");
   const [q, setQ] = useState("");
-  const [sel, setSel] = useState({ cat: new Set(), grade: new Set(), tag: new Set() });
+  const [sel, setSel] = useState(() => ({ cat: new Set(initialCat ? [initialCat] : []), grade: new Set(), tag: new Set() }));
   const [sheetOpen, setSheetOpen] = useState(false);
   const isEditor = user && ["editor", "admin"].includes(user.role);
 
