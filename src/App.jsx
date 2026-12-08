@@ -65,7 +65,7 @@ export default function App() {
               />
             )}
             {view.name === "trend" && <TrendView setView={setView} memes={memes} />}
-            {view.name === "dictionary" && <DictionaryView setView={setView} memes={memes} user={user} />}
+            {view.name === "dictionary" && <DictionaryView setView={setView} memes={memes} user={user} initialCat={view.cat} />}
             {view.name === "archive" && <ArchiveView setView={setView} memes={memes} />}
             {view.name === "auth" && <AuthView setView={setView} onAuth={setUser} />}
             {view.name === "mypage" && (
@@ -109,8 +109,23 @@ export default function App() {
         )}
 
         <footer className="border-t border-neutral-200 mt-16 py-8">
-          <div className="max-w-5xl mx-auto px-5 text-xs text-neutral-400">
-            유행도감
+          <div className="max-w-5xl mx-auto px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <div className="font-serif-kr text-sm brand-gradient-text inline-block">유행도감</div>
+              <p className="text-xs text-neutral-400 mt-1">한 시대를 지나간 말과 현상을, 근거와 함께.</p>
+            </div>
+            <nav className="flex flex-wrap gap-x-5 gap-y-2 text-xs text-neutral-500">
+              {[
+                ["trend", "트렌드"],
+                ["dictionary", "밈 사전"],
+                ["archive", "역사"],
+                ["submit", "제보하기"],
+              ].map(([name, label]) => (
+                <button key={name} onClick={() => setView({ name })} className="hover:text-neutral-900 transition-colors">
+                  {label}
+                </button>
+              ))}
+            </nav>
           </div>
         </footer>
       </div>
