@@ -65,7 +65,7 @@ export default function App() {
               />
             )}
             {view.name === "trend" && <TrendView setView={setView} memes={memes} />}
-            {view.name === "dictionary" && <DictionaryView setView={setView} memes={memes} />}
+            {view.name === "dictionary" && <DictionaryView setView={setView} memes={memes} user={user} />}
             {view.name === "archive" && <ArchiveView setView={setView} memes={memes} />}
             {view.name === "auth" && <AuthView setView={setView} onAuth={setUser} />}
             {view.name === "mypage" && (

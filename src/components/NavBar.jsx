@@ -8,7 +8,7 @@ function NavItem({ target, current, setView, children }) {
   return (
     <button
       onClick={() => setView({ name: target })}
-      className={`relative text-sm px-1 py-1 transition-colors ${
+      className={`relative shrink-0 whitespace-nowrap text-sm px-1 py-1 transition-colors ${
         active ? "text-neutral-900 font-medium" : "text-neutral-500 hover:text-neutral-900"
       }`}
     >
@@ -126,43 +126,47 @@ export function NavBar({ view, setView, user, onLogout, memes }) {
 
   return (
     <header className="sticky top-0 z-30 bg-white/80 backdrop-blur-md border-b border-neutral-200/80">
-      <div className="max-w-5xl mx-auto px-5 py-3 flex items-center gap-6">
+      {/* 휴대폰에선 두 줄: 로고+아이콘 / 메뉴(가로 스크롤). md 이상은 한 줄. */}
+      <div className="max-w-5xl mx-auto px-5 py-3 flex flex-wrap md:flex-nowrap items-center gap-x-6 gap-y-2">
         <Logo onClick={() => setView({ name: "home" })} />
-        <nav className="flex items-center gap-5 flex-1">
+        <nav className="order-last md:order-none w-full md:w-auto flex items-center gap-5 md:flex-1 overflow-x-auto -mb-1 pb-1 md:mb-0 md:pb-0">
           <NavItem target="home" current={view.name} setView={setView}>홈</NavItem>
           <NavItem target="trend" current={view.name} setView={setView}>트렌드</NavItem>
           <NavItem target="dictionary" current={view.name} setView={setView}>밈 사전</NavItem>
           <NavItem target="archive" current={view.name} setView={setView}>역사</NavItem>
           <button
             onClick={() => setNavSearch((v) => !v)}
-            className={`text-sm px-1 py-1 flex items-center gap-1 transition-colors ${
+            className={`shrink-0 whitespace-nowrap text-sm px-1 py-1 flex items-center gap-1 transition-colors ${
               navSearch ? "text-neutral-900" : "text-neutral-500 hover:text-neutral-900"
             }`}
           >
             <Search size={14} /> 검색
           </button>
         </nav>
-        <div className="flex items-center gap-4">
+        <div className="ml-auto flex items-center gap-4">
           <button
             onClick={() => setView({ name: "submit" })}
+            aria-label="제보하기"
             className={`text-sm flex items-center gap-1 transition-colors ${
               view.name === "submit" ? "text-violet-600" : "text-neutral-500 hover:text-violet-600"
             }`}
           >
-            <Megaphone size={14} /> 제보하기
+            <Megaphone size={14} /> <span className="hidden sm:inline">제보하기</span>
           </button>
           <button
             onClick={() => setView({ name: "scraps" })}
+            aria-label="스크랩"
             className={`text-sm flex items-center gap-1 transition-colors ${
               view.name === "scraps" ? "text-rose-500" : "text-neutral-500 hover:text-rose-500"
             }`}
           >
-            <Heart size={14} fill={view.name === "scraps" ? "currentColor" : "none"} /> 스크랩
+            <Heart size={14} fill={view.name === "scraps" ? "currentColor" : "none"} />
+            <span className="hidden sm:inline">스크랩</span>
           </button>
           {user ? (
             <UserMenu user={user} setView={setView} onLogout={onLogout} />
           ) : (
-            <button onClick={() => setView({ name: "auth" })} className="btn-primary !px-3.5 !py-1.5 text-sm">
+            <button onClick={() => setView({ name: "auth" })} className="btn-primary !px-3.5 !py-1.5 text-sm whitespace-nowrap">
               로그인
             </button>
           )}
