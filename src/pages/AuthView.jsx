@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { CheckCircle2 } from "lucide-react";
+import { Field } from "../components/Field";
 import { login, signup } from "../lib/api";
 
 const SUCCESS_DELAY_MS = 700;
@@ -56,10 +57,13 @@ export function AuthView({ setView, onAuth }) {
   }
 
   return (
-    <div className="max-w-sm mx-auto px-5 py-16">
+    <div className="max-w-md mx-auto px-5 py-12">
       <div className="text-center mb-8">
         <span className="inline-block w-10 h-10 rounded-2xl brand-gradient mb-3" />
         <h1 className="font-serif-kr text-2xl">{mode === "login" ? "다시 만나서 반가워" : "유행도감에 합류하기"}</h1>
+        <p className="text-sm text-neutral-500 mt-1.5">
+          {mode === "login" ? "스크랩과 제보를 이어서 할 수 있어." : "가입하면 밈을 스크랩하고 제보할 수 있어."}
+        </p>
       </div>
 
       <div className="surface-card p-6 sm:p-7">
@@ -81,66 +85,41 @@ export function AuthView({ setView, onAuth }) {
           ))}
         </div>
 
-        <form onSubmit={submit} className="space-y-3">
-          <input
-            value={username}
-            onChange={(e) => setUsername(e.target.value)}
-            placeholder="아이디"
-            required
-            className="input-field"
-          />
-          <input
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            type="password"
-            placeholder="비밀번호 (8자 이상)"
-            required
-            minLength={8}
-            className="input-field"
-          />
+        <form onSubmit={submit} className="space-y-4">
+          <Field label="아이디">
+            <input value={username} onChange={(e) => setUsername(e.target.value)} autoComplete="username" required className="input-field" />
+          </Field>
+          <Field label="비밀번호" hint={mode === "signup" ? "8자 이상" : undefined}>
+            <input
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              type="password"
+              autoComplete={mode === "login" ? "current-password" : "new-password"}
+              required
+              minLength={8}
+              className="input-field"
+            />
+          </Field>
 
           {mode === "signup" && (
             <>
-              <input
-                value={nickname}
-                onChange={(e) => setNickname(e.target.value)}
-                placeholder="닉네임"
-                required
-                className="input-field"
-              />
-              <input
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                type="email"
-                placeholder="이메일"
-                required
-                className="input-field"
-              />
-              <input
-                value={realName}
-                onChange={(e) => setRealName(e.target.value)}
-                placeholder="실명"
-                required
-                className="input-field"
-              />
-              <label className="block">
-                <span className="block text-xs text-neutral-500 mb-1.5">생년월일</span>
-                <input
-                  value={birthDate}
-                  onChange={(e) => setBirthDate(e.target.value)}
-                  type="date"
-                  required
-                  className="input-field"
-                />
-              </label>
-              <input
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-                type="tel"
-                placeholder="휴대전화번호 (예: 010-1234-5678)"
-                required
-                className="input-field"
-              />
+              <Field label="닉네임" hint="사이트에서 보이는 이름이야.">
+            <input value={nickname} onChange={(e) => setNickname(e.target.value)} required className="input-field" />
+          </Field>
+              <Field label="이메일">
+            <input value={email} onChange={(e) => setEmail(e.target.value)} type="email" autoComplete="email" required className="input-field" />
+          </Field>
+              <div className="grid grid-cols-2 gap-3">
+                <Field label="실명">
+            <input value={realName} onChange={(e) => setRealName(e.target.value)} required className="input-field" />
+          </Field>
+                <Field label="생년월일">
+            <input value={birthDate} onChange={(e) => setBirthDate(e.target.value)} type="date" required className="input-field" />
+          </Field>
+              </div>
+              <Field label="휴대전화번호">
+            <input value={phone} onChange={(e) => setPhone(e.target.value)} type="tel" placeholder="010-1234-5678" required className="input-field" />
+          </Field>
             </>
           )}
 

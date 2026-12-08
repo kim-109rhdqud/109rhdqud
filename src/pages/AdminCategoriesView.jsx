@@ -29,6 +29,7 @@ export function AdminCategoriesView({ user, categories, memes, refreshCategories
   const [newColor, setNewColor] = useState("violet");
   const [editingId, setEditingId] = useState(null);
   const [editName, setEditName] = useState("");
+  const [colorOpenId, setColorOpenId] = useState(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -97,7 +98,10 @@ export function AdminCategoriesView({ user, categories, memes, refreshCategories
             <Plus size={15} /> 추가
           </button>
         </div>
-        <ColorPicker value={newColor} onChange={setNewColor} />
+        <div className="flex items-center gap-3">
+          <span className="text-xs text-neutral-400 shrink-0">태그 색</span>
+          <ColorPicker value={newColor} onChange={setNewColor} />
+        </div>
       </form>
 
       {error && <p className="text-xs text-rose-600 bg-rose-50 rounded-lg px-3 py-2 mb-4">{error}</p>}
@@ -149,8 +153,17 @@ export function AdminCategoriesView({ user, categories, memes, refreshCategories
                   </div>
                 ) : (
                   <div className="flex items-center gap-2 flex-1 min-w-0">
+                    <button
+                      type="button"
+                      onClick={() => setColorOpenId(colorOpenId === c.id ? null : c.id)}
+                      aria-expanded={colorOpenId === c.id}
+                      title={`색 바꾸기 (지금: ${color.label})`}
+                      className={`w-5 h-5 rounded-full shrink-0 ${color.dot} ring-2 ring-offset-2 transition-all ${
+                        colorOpenId === c.id ? "ring-neutral-900" : "ring-transparent hover:ring-neutral-300"
+                      }`}
+                    />
                     <span className={`pill ${color.tag}`}>{c.name}</span>
-                    <span className="text-xs text-neutral-400">밈 {count}개</span>
+                    <span className="text-xs text-neutral-400 whitespace-nowrap">밈 {count}개</span>
                     <button
                       type="button"
                       onClick={() => {
@@ -184,15 +197,24 @@ export function AdminCategoriesView({ user, categories, memes, refreshCategories
                   <Trash2 size={15} />
                 </button>
               </div>
-              <div className="pl-7">
-                <ColorPicker value={c.color} onChange={(key) => run(() => updateCategory(c.id, { color: key }))} />
-              </div>
+              {colorOpenId === c.id && (
+                <div className="pl-7 flex items-center gap-3">
+                  <span className="text-xs text-neutral-400 shrink-0">색 고르기</span>
+                  <ColorPicker
+                    value={c.color}
+                    onChange={(key) => {
+                      setColorOpenId(null);
+                      if (key !== c.color) run(() => updateCategory(c.id, { color: key }));
+                    }}
+                  />
+                </div>
+              )}
             </div>
           );
         })}
       </div>
       <p className="text-xs text-neutral-400 mt-3">
-        * 쓰는 밈이 있는 카테고리는 지울 수 없어. "필터에 표시"를 끄면 밈 사전·트렌드 상단 필터에서만 빠지고 태그로는 계속 보여.
+        * 색 동그라미를 누르면 태그 색을 바꿀 수 있어. 쓰는 밈이 있는 카테고리는 지울 수 없어. "필터에 표시"를 끄면 밈 사전·트렌드 상단 필터에서만 빠지고 태그로는 계속 보여.
       </p>
     </div>
   );
