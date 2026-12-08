@@ -1,4 +1,4 @@
-import { ArrowRight, CircleHelp, ExternalLink, Link2 } from "lucide-react";
+import { ArrowRight, CircleHelp, ExternalLink, Link2, Megaphone } from "lucide-react";
 import { GradeBadge } from "./GradeBadge";
 import { GRADES } from "../data/grades";
 
@@ -15,8 +15,8 @@ function RecordLink({ url, children }) {
    보여줌 — "데이터 수집 방안"(노션) 피드백의 문서 양식을 그대로 화면으로 옮긴 것. 미확인 항목은 숨기지 않고
    그대로 노출하는 게 핵심(인증마크와 같은 "직접 확인할 수 있다" 철학). 아무 정보도 없으면 안내 문구만. */
 export function RecordSection({ meme }) {
-  const { grade, firstRecord, peak, spreadPath = [], sourceLinks = [], unverified = [] } = meme;
-  const hasAny = grade || firstRecord || peak || spreadPath.length > 0 || sourceLinks.length > 0 || unverified.length > 0;
+  const { grade, popularized, firstRecord, peak, spreadPath = [], sourceLinks = [], unverified = [] } = meme;
+  const hasAny = grade || popularized || firstRecord || peak || spreadPath.length > 0 || sourceLinks.length > 0 || unverified.length > 0;
 
   return (
     <section className="mb-12">
@@ -28,11 +28,24 @@ export function RecordSection({ meme }) {
 
       {!hasAny ? (
         <div className="surface-card p-5 text-sm text-neutral-500 leading-relaxed">
-          아직 기록 정보가 없어. 에디터가 최초 확인 기록·정점 시기·확산 경로를 출처와 함께 채우면 여기에 표시돼.
+          아직 기록 정보가 없어. 에디터가 대중화 시점·최초 확인 기록·정점 시기·확산 경로를 출처와 함께 채우면 여기에 표시돼.
         </div>
       ) : (
         <div className="surface-card p-5 sm:p-6 space-y-5 text-sm">
           {grade && <p className="text-xs text-neutral-500 leading-relaxed">{GRADES[grade].desc}</p>}
+
+          {/* 대중화 시점 = 등재 연도 기준(역사 화면 배치). 최초 기록·정점은 그 아래 참고 정보. */}
+          {popularized && (
+            <div className="rounded-xl bg-violet-50/70 ring-1 ring-violet-200/70 px-4 py-3">
+              <div className="text-xs text-violet-700 mb-1 flex items-center gap-1">
+                <Megaphone size={11} /> 대중화 시점 · 등재 연도 기준
+              </div>
+              <div className="text-neutral-900 font-medium">{popularized.date}</div>
+              <div className="text-neutral-600 mt-0.5">
+                <RecordLink url={popularized.url}>{popularized.evidence}</RecordLink>
+              </div>
+            </div>
+          )}
 
           {(firstRecord || peak) && (
             <div className="grid sm:grid-cols-2 gap-4">

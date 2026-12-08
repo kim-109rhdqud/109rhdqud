@@ -45,6 +45,10 @@ export function DetailView({ id, setView, user, scraps, toggleScrap, memeById, r
 
   return (
     <div className="max-w-3xl mx-auto px-5 py-10">
+      {/* 밈은 유행어·상품·인물 등을 다 포괄하는 상위 개념 — "밈 › 유행어"처럼 위치를 보여줌(창화 피드백). */}
+      <div className="text-xs text-neutral-400 mb-2">
+        밈 <span className="mx-1 text-neutral-300">›</span> {meme.categories.join(" · ")}
+      </div>
       <div className="flex flex-wrap items-center gap-1.5 mb-3">
         {meme.categories.map((c) => (
           <CategoryTag key={c}>{c}</CategoryTag>

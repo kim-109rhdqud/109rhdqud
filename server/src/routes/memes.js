@@ -59,6 +59,7 @@ function memeDataFromBody(body) {
     relatedPeople,
     relatedMemeIds,
     grade,
+    popularized,
     firstRecord,
     peak,
     spreadPath,
@@ -90,6 +91,8 @@ function memeDataFromBody(body) {
   if (grade != null && grade !== "" && !GRADES.includes(grade)) {
     return { error: "등급은 A / B / C 중 하나여야 해" };
   }
+  const pop = parseRecord(popularized, "evidence", "대중화 시점");
+  if (pop.error) return { error: pop.error };
   const first = parseRecord(firstRecord, "source", "최초 확인 기록");
   if (first.error) return { error: first.error };
   const peakRec = parseRecord(peak, "evidence", "정점 시기");
@@ -128,6 +131,7 @@ function memeDataFromBody(body) {
       relatedMemeIds: relatedMemeIds ?? [],
       grade: grade || null,
       // Prisma는 nullable Json 컬럼에 JS null을 못 넣게 해서(DbNull/JsonNull 구분) 명시적으로 DbNull로 바꿈.
+      popularized: pop.value ?? Prisma.DbNull,
       firstRecord: first.value ?? Prisma.DbNull,
       peak: peakRec.value ?? Prisma.DbNull,
       spreadPath: cleanSpread,

@@ -4,6 +4,13 @@ import { createMeme, updateMeme } from "../lib/api";
 import { useCategories } from "../lib/categoriesContext";
 import { GRADES } from "../data/grades";
 
+// 등재 기준(창화, 2026-12-08). [기준, 설명]
+const CRITERIA = [
+  ["일반인의 일상에 녹아 있다", "커뮤니티 일부만 아는 말이 아니라 평범한 사람도 알고 쓰는 말"],
+  ["시대상을 반영한다", "그 말을 보면 당시 사회 분위기가 보임"],
+  ["당시의 기록이 남아 있다", "기사·국어원 자료 등 확인할 수 있는 근거가 있음"],
+];
+
 function splitCsv(text) {
   return text
     .split(",")
@@ -90,6 +97,13 @@ export function RegisterMemeView({ user, setView, memes, refreshMemes, prefill, 
   const [relatedMemeIds, setRelatedMemeIds] = useState(editing?.relatedMemeIds ?? []);
   // 아카이브 기록·근거(전부 선택). 날짜는 "2007" / "2007.03" / "2007.03.12" 문자열 — 2000년대 밈은 연/월만 확실한 경우가 많아서.
   const [grade, setGrade] = useState(editing?.grade ?? "");
+  const [popularized, setPopularized] = useState({
+    date: editing?.popularized?.date ?? "",
+    evidence: editing?.popularized?.evidence ?? "",
+    url: editing?.popularized?.url ?? "",
+  });
+  // 등재 기준 체크(창화 2026-12-08). 새로 등록할 때만 확인 — 셋 다 해당돼야 등록, 애매하면 노션 조사 표에 먼저.
+  const [criteria, setCriteria] = useState([false, false, false]);
   const [firstRecord, setFirstRecord] = useState({
     date: editing?.firstRecord?.date ?? "",
     source: editing?.firstRecord?.source ?? "",
@@ -126,6 +140,7 @@ export function RegisterMemeView({ user, setView, memes, refreshMemes, prefill, 
     e.preventDefault();
     setError("");
     if (categories.length === 0) return setError("카테고리를 하나 이상 선택해줘");
+    if (!editing && !criteria.every(Boolean)) return setError("등재 기준 세 가지를 확인해줘. 애매하면 노션 '과거 밈 조사'에 먼저 올려두자");
     const trendNums = splitCsv(trend)
       .map(Number)
       .filter((n) => !Number.isNaN(n));
@@ -152,6 +167,7 @@ export function RegisterMemeView({ user, setView, memes, refreshMemes, prefill, 
       relatedPeople: relatedPeople.filter((p) => p.name && p.reason && p.content),
       relatedMemeIds,
       grade: grade || null,
+      popularized,
       firstRecord,
       peak,
       spreadPath: splitCsv(spreadPath),
@@ -399,8 +415,19 @@ export function RegisterMemeView({ user, setView, memes, refreshMemes, prefill, 
               ))}
             </select>
           </label>
+          <div className="rounded-lg bg-white ring-1 ring-violet-200 p-3">
+            <span className="block text-xs font-medium text-violet-700">대중화 시점 · 등재 연도 기준</span>
+            <span className="block text-[11px] text-neutral-400 mt-0.5 mb-1.5">
+              언론이 새 현상으로 다루기 시작한 때, 또는 기사 수가 전년보다 크게 늘어난 때. 역사 화면에서 이 날짜의 해·달에 들어가.
+            </span>
+            <div className="grid sm:grid-cols-[7rem_1fr] gap-1.5">
+              <input value={popularized.date} onChange={(e) => setPopularized({ ...popularized, date: e.target.value })} placeholder="2007.05" className="input-field bg-white" />
+              <input value={popularized.evidence} onChange={(e) => setPopularized({ ...popularized, evidence: e.target.value })} placeholder="근거 (예: 언론 첫 보도 / 기사 수 전년 대비 5배)" className="input-field bg-white" />
+            </div>
+            <input value={popularized.url} onChange={(e) => setPopularized({ ...popularized, url: e.target.value })} placeholder="근거 링크 (선택, https://...)" className="input-field bg-white mt-1.5" />
+          </div>
           <div>
-            <span className="block text-xs text-neutral-400 mb-1.5">가장 이른 확인 기록</span>
+            <span className="block text-xs text-neutral-400 mb-1.5">가장 이른 확인 기록 (참고)</span>
             <div className="grid sm:grid-cols-[7rem_1fr] gap-1.5">
               <input value={firstRecord.date} onChange={(e) => setFirstRecord({ ...firstRecord, date: e.target.value })} placeholder="2007.03" className="input-field bg-white" />
               <input value={firstRecord.source} onChange={(e) => setFirstRecord({ ...firstRecord, source: e.target.value })} placeholder="출처 (예: 국립국어원 2007 신어 보고서)" className="input-field bg-white" />
@@ -408,7 +435,7 @@ export function RegisterMemeView({ user, setView, memes, refreshMemes, prefill, 
             <input value={firstRecord.url} onChange={(e) => setFirstRecord({ ...firstRecord, url: e.target.value })} placeholder="출처 링크 (선택, https://...)" className="input-field bg-white mt-1.5" />
           </div>
           <div>
-            <span className="block text-xs text-neutral-400 mb-1.5">정점 시기</span>
+            <span className="block text-xs text-neutral-400 mb-1.5">정점 시기 (참고)</span>
             <div className="grid sm:grid-cols-[7rem_1fr] gap-1.5">
               <input value={peak.date} onChange={(e) => setPeak({ ...peak, date: e.target.value })} placeholder="2007.08" className="input-field bg-white" />
               <input value={peak.evidence} onChange={(e) => setPeak({ ...peak, evidence: e.target.value })} placeholder="근거 (예: 연말 결산 기사 '올해의 유행어' 선정)" className="input-field bg-white" />
@@ -455,6 +482,29 @@ export function RegisterMemeView({ user, setView, memes, refreshMemes, prefill, 
               ))}
             </div>
           </div>
+        )}
+
+        {!editing && (
+          <fieldset className="rounded-xl ring-1 ring-neutral-200 p-4">
+            <legend className="px-1 text-sm font-medium text-neutral-800">등재 기준 확인</legend>
+            <p className="text-xs text-neutral-400 mb-3">셋 다 해당돼야 등록해. 애매하면 노션 "과거 밈 조사"에 먼저 올려두고 같이 판단하자.</p>
+            <div className="space-y-2">
+              {CRITERIA.map(([title, hint], i) => (
+                <label key={title} className="flex items-start gap-2.5 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={criteria[i]}
+                    onChange={() => setCriteria((prev) => prev.map((v, j) => (j === i ? !v : v)))}
+                    className="mt-0.5 accent-violet-600"
+                  />
+                  <span className="text-sm text-neutral-700">
+                    {title}
+                    <span className="block text-xs text-neutral-400">{hint}</span>
+                  </span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
         )}
 
         {error && <p className="text-xs text-rose-600 bg-rose-50 rounded-lg px-3 py-2">{error}</p>}
