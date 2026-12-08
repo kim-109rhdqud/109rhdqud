@@ -31,9 +31,10 @@ export function SearchResultsView({ query, setView, memes }) {
   })).filter((g) => g.items.length > 0);
 
   return (
-    <div className="max-w-3xl mx-auto px-5 py-10">
-      <p className="text-sm text-neutral-400 mb-1">검색 결과</p>
-      <h1 className="font-serif-kr text-2xl mb-8">'{q}'</h1>
+    <div className="max-w-5xl mx-auto px-5 py-10">
+      <p className="text-xs font-medium tracking-wider text-violet-600 mb-2">검색 결과</p>
+      <h1 className="font-serif-kr text-3xl sm:text-4xl mb-2">'{q}'</h1>
+      <p className="text-sm text-neutral-500 mb-8">{results.length > 0 ? `${results.length}개를 찾았어.` : "찾은 항목이 없어."}</p>
 
       {results.length === 0 ? (
         <div className="surface-card p-10 text-center">
@@ -73,7 +74,7 @@ export function SearchResultsView({ query, setView, memes }) {
           {grouped.map((g) => (
             <div key={g.cat} className="mb-10">
               <h3 className="text-sm text-neutral-500 border-b border-neutral-200 pb-2 mb-4">{g.cat}</h3>
-              <div className="grid sm:grid-cols-2 gap-3.5">
+              <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 {g.items.map((m) => (
                   <MemeCard key={m.id} meme={m} onOpen={(id) => setView({ name: "detail", id })} />
                 ))}

@@ -27,7 +27,7 @@ export function AdminUsersView({ user }) {
   };
 
   return (
-    <div className="max-w-3xl mx-auto px-5 py-10">
+    <div className="max-w-5xl mx-auto px-5 py-10">
       <h1 className="font-serif-kr text-3xl mb-1 flex items-center gap-2">
         <ShieldCheck size={22} className="text-violet-500" /> 사용자 관리
       </h1>

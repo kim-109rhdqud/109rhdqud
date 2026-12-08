@@ -26,7 +26,7 @@ export function MyPageView({ user, scraps, recentlyViewed, setView, memes, memeB
   );
 
   return (
-    <div className="max-w-3xl mx-auto px-5 py-10">
+    <div className="max-w-5xl mx-auto px-5 py-10">
       <div className="flex items-center justify-between gap-4 mb-12">
         <div className="flex items-center gap-3.5">
           <span className="w-12 h-12 rounded-full brand-gradient text-white flex items-center justify-center font-serif-kr text-lg shadow-[0_4px_14px_-4px_rgba(124,58,237,0.5)]">
@@ -57,7 +57,7 @@ export function MyPageView({ user, scraps, recentlyViewed, setView, memes, memeB
         {scrapMemes.length === 0 ? (
           <p className="text-sm text-neutral-400">아직 스크랩한 밈이 없어.</p>
         ) : (
-          <div className="grid sm:grid-cols-3 gap-3.5">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {scrapMemes.slice(0, SCRAP_PREVIEW_COUNT).map((m) => (
               <MemeCard key={m.id} meme={m} onOpen={(id) => setView({ name: "detail", id })} />
             ))}

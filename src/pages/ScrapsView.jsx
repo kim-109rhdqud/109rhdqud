@@ -15,7 +15,7 @@ export function ScrapsView({ user, scraps, toggleScrap, setView, memeById }) {
   const scrapMemes = scraps.map(memeById).filter(Boolean);
 
   return (
-    <div className="max-w-3xl mx-auto px-5 py-10">
+    <div className="max-w-5xl mx-auto px-5 py-10">
       <h1 className="font-serif-kr text-3xl mb-1">스크랩 목록</h1>
       <p className="text-sm text-neutral-500 mb-10">{user.nickname}님이 스크랩한 {scrapMemes.length}개의 밈</p>
 
@@ -27,7 +27,7 @@ export function ScrapsView({ user, scraps, toggleScrap, setView, memeById }) {
           </button>
         </div>
       ) : (
-        <div className="grid sm:grid-cols-3 gap-3.5">
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {scrapMemes.map((m) => (
             <div key={m.id} className="relative">
               <MemeCard meme={m} onOpen={(id) => setView({ name: "detail", id })} />

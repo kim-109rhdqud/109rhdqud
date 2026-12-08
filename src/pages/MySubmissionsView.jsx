@@ -28,7 +28,7 @@ export function MySubmissionsView({ user, setView }) {
   }
 
   return (
-    <div className="max-w-3xl mx-auto px-5 py-10">
+    <div className="max-w-5xl mx-auto px-5 py-10">
       <div className="flex items-center justify-between gap-4 mb-1">
         <h1 className="font-serif-kr text-3xl">내 제보 목록</h1>
         <button onClick={() => setView({ name: "submit" })} className="btn-primary shrink-0 text-sm !py-2 !px-3.5">
