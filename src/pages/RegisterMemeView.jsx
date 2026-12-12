@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { PlusCircle, Sparkles, Trash2 } from "lucide-react";
 import { createMeme, updateMeme } from "../lib/api";
 import { useCategories } from "../lib/categoriesContext";
@@ -11,6 +11,43 @@ const CRITERIA = [
   ["시대상을 반영한다", "그 말을 보면 당시 사회 분위기가 보임"],
   ["당시의 기록이 남아 있다", "기사·국어원 자료 등 확인할 수 있는 근거가 있음"],
 ];
+
+// 임시저장 — 이 앱에서 localStorage를 쓰는 유일한 곳. 막혀 있거나(사생활 보호 모드) 꽉 차면 그냥 저장 없이 동작.
+const DRAFT_PREFIX = "trendbook:meme-draft:";
+function loadDraft(key) {
+  try {
+    const d = JSON.parse(localStorage.getItem(key));
+    return d && typeof d.values === "object" && d.values ? d : null;
+  } catch {
+    return null;
+  }
+}
+function saveDraft(key, draft) {
+  try {
+    localStorage.setItem(key, JSON.stringify(draft));
+    return true;
+  } catch {
+    return false;
+  }
+}
+function clearDraft(key) {
+  try {
+    localStorage.removeItem(key);
+  } catch {
+    // 저장소를 못 쓰는 환경 — 지울 것도 없음
+  }
+}
+function formatSavedAt(ts) {
+  return new Date(ts).toLocaleString("ko-KR", { month: "long", day: "numeric", hour: "2-digit", minute: "2-digit" });
+}
+
+// "2007.03 ~ 2008.12" → ["2007.03", "2008.12"]. 끝이 "진행중"이면 뒤 칸은 비움.
+function splitPeriod(period) {
+  if (!period) return ["", ""];
+  const [start, ...rest] = period.split("~");
+  const end = rest.join("~").trim();
+  return [start.trim(), /^진행\s*중$/.test(end) ? "" : end];
+}
 
 function splitCsv(text) {
   return text
@@ -86,55 +123,88 @@ function RowListField({ label, rows, setRows, fields, addLabel }) {
 
 // 등록과 수정을 같은 폼으로 처리함. editing(기존 밈)이 있으면 수정 모드 — 기존 값으로 채워서 시작하고,
 // 서버가 필드를 통째로 교체하므로 손 안 댄 필드도 그대로 다시 보냄. id는 URL에 쓰여서 수정 불가.
-export function RegisterMemeView({ user, setView, memes, refreshMemes, prefill, editing }) {
+export function RegisterMemeView(props) {
+  // 임시저장을 지우고 처음부터 다시 쓸 때 key를 바꿔 폼 전체를 새로 만듦.
+  const [nonce, setNonce] = useState(0);
+  return <RegisterMemeForm key={nonce} {...props} onReset={() => setNonce((n) => n + 1)} />;
+}
+
+function RegisterMemeForm({ user, setView, memes, refreshMemes, prefill, editing, onReset }) {
   const categoryNames = useCategories().map((c) => c.name);
-  const [id, setId] = useState(editing?.id ?? "");
-  const [name, setName] = useState(editing?.name ?? prefill?.name ?? "");
-  const [categories, setCategories] = useState(editing?.categories ?? (prefill?.category ? [prefill.category] : []));
-  const [oneLiner, setOneLiner] = useState(editing?.oneLiner ?? prefill?.oneLiner ?? "");
-  const [oneLineSummary, setOneLineSummary] = useState(editing?.oneLineSummary ?? "");
-  const [whatIsIt, setWhatIsIt] = useState(editing?.whatIsIt ?? "");
-  const [whyPopular, setWhyPopular] = useState(editing?.whyPopular ?? "");
-  const [howToUse, setHowToUse] = useState(editing?.howToUse ?? "");
-  const [platforms, setPlatforms] = useState(editing?.platforms.join(", ") ?? "");
-  const [period, setPeriod] = useState(editing?.period ?? "");
-  const [keywords, setKeywords] = useState(editing?.keywords.join(", ") ?? "");
-  const [registeredAt, setRegisteredAt] = useState(
-    (editing ? new Date(editing.registeredAt) : new Date()).toISOString().slice(0, 10),
-  );
-  const [buzz, setBuzz] = useState(editing?.popularity.buzz ?? 50);
-  const [search, setSearch] = useState(editing?.popularity.search ?? 50);
-  const [usage, setUsage] = useState(editing?.popularity.usage ?? 50);
-  const [trend, setTrend] = useState(editing?.popularity.trend.join(",") ?? "");
-  const [timeline, setTimeline] = useState(editing?.timeline ?? []);
-  const [relatedVideos, setRelatedVideos] = useState(editing?.relatedVideos ?? []);
-  const [relatedPeople, setRelatedPeople] = useState(editing?.relatedPeople ?? []);
-  const [relatedMemeIds, setRelatedMemeIds] = useState(editing?.relatedMemeIds ?? []);
+  // 임시저장(창화 2026-12-12): 쓰는 도중 인터넷이 끊기거나 창을 닫아도 남게 이 브라우저에 자동 저장.
+  // 새 등록 / 제보 등록 / 밈별 수정마다 따로 저장하고, 등록·저장에 성공하면 지움.
+  const draftKey = `${DRAFT_PREFIX}${editing ? `edit:${editing.id}` : prefill?.submissionId ? `sub:${prefill.submissionId}` : "new"}`;
+  const [saved] = useState(() => loadDraft(draftKey));
+  const init = (k, fallback) => (saved?.values && k in saved.values ? saved.values[k] : fallback);
+  const [id, setId] = useState(init("id", editing?.id ?? ""));
+  const [name, setName] = useState(init("name", editing?.name ?? prefill?.name ?? ""));
+  const [categories, setCategories] = useState(init("categories", editing?.categories ?? (prefill?.category ? [prefill.category] : [])));
+  const [oneLiner, setOneLiner] = useState(init("oneLiner", editing?.oneLiner ?? prefill?.oneLiner ?? ""));
+  const [oneLineSummary, setOneLineSummary] = useState(init("oneLineSummary", editing?.oneLineSummary ?? ""));
+  const [whatIsIt, setWhatIsIt] = useState(init("whatIsIt", editing?.whatIsIt ?? ""));
+  const [whyPopular, setWhyPopular] = useState(init("whyPopular", editing?.whyPopular ?? ""));
+  const [howToUse, setHowToUse] = useState(init("howToUse", editing?.howToUse ?? ""));
+  const [platforms, setPlatforms] = useState(init("platforms", editing?.platforms.join(", ") ?? ""));
+  const [periodStart, setPeriodStart] = useState(init("periodStart", splitPeriod(editing?.period)[0]));
+  const [periodEnd, setPeriodEnd] = useState(init("periodEnd", splitPeriod(editing?.period)[1]));
+  const [keywords, setKeywords] = useState(init("keywords", editing?.keywords.join(", ") ?? ""));
+  const [buzz, setBuzz] = useState(init("buzz", editing?.popularity.buzz ?? 50));
+  const [search, setSearch] = useState(init("search", editing?.popularity.search ?? 50));
+  const [usage, setUsage] = useState(init("usage", editing?.popularity.usage ?? 50));
+  const [trend, setTrend] = useState(init("trend", editing?.popularity.trend.join(",") ?? ""));
+  const [timeline, setTimeline] = useState(init("timeline", editing?.timeline ?? []));
+  const [relatedVideos, setRelatedVideos] = useState(init("relatedVideos", editing?.relatedVideos ?? []));
+  const [relatedPeople, setRelatedPeople] = useState(init("relatedPeople", editing?.relatedPeople ?? []));
+  const [relatedMemeIds, setRelatedMemeIds] = useState(init("relatedMemeIds", editing?.relatedMemeIds ?? []));
   // 아카이브 기록·근거(전부 선택). 날짜는 "2007" / "2007.03" / "2007.03.12" 문자열 — 2000년대 밈은 연/월만 확실한 경우가 많아서.
-  const [grade, setGrade] = useState(editing?.grade ?? "");
-  const [popularized, setPopularized] = useState({
+  const [grade, setGrade] = useState(init("grade", editing?.grade ?? ""));
+  const [popularized, setPopularized] = useState(init("popularized", {
     date: editing?.popularized?.date ?? "",
     evidence: editing?.popularized?.evidence ?? "",
     url: editing?.popularized?.url ?? "",
-  });
+  }));
   // 등재 기준 체크(창화 2026-12-08). 새로 등록할 때만 확인 — 셋 다 해당돼야 등록, 애매하면 노션 조사 표에 먼저.
   const [criteria, setCriteria] = useState([false, false, false]);
-  const [firstRecord, setFirstRecord] = useState({
+  const [firstRecord, setFirstRecord] = useState(init("firstRecord", {
     date: editing?.firstRecord?.date ?? "",
     source: editing?.firstRecord?.source ?? "",
     url: editing?.firstRecord?.url ?? "",
-  });
-  const [peak, setPeak] = useState({
+  }));
+  const [peak, setPeak] = useState(init("peak", {
     date: editing?.peak?.date ?? "",
     evidence: editing?.peak?.evidence ?? "",
     url: editing?.peak?.url ?? "",
-  });
-  const [spreadPath, setSpreadPath] = useState(editing?.spreadPath.join(", ") ?? "");
-  const [sourceLinks, setSourceLinks] = useState(editing?.sourceLinks ?? []);
-  const [unverified, setUnverified] = useState(editing?.unverified.join("\n") ?? "");
+  }));
+  const [spreadPath, setSpreadPath] = useState(init("spreadPath", editing?.spreadPath.join(", ") ?? ""));
+  const [sourceLinks, setSourceLinks] = useState(init("sourceLinks", editing?.sourceLinks ?? []));
+  const [unverified, setUnverified] = useState(init("unverified", editing?.unverified.join("\n") ?? ""));
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [done, setDone] = useState(null);
+
+  const values = {
+    id, name, categories, oneLiner, oneLineSummary, whatIsIt, whyPopular, howToUse, platforms, periodStart, periodEnd,
+    keywords, buzz, search, usage, trend, timeline, relatedVideos, relatedPeople, relatedMemeIds, grade, popularized,
+    firstRecord, peak, spreadPath, sourceLinks, unverified,
+  };
+  const snapshot = JSON.stringify(values);
+  // 처음 화면 그대로면(아무것도 안 고쳤으면) 저장하지 않음 — 열어보기만 해도 임시저장이 생기는 걸 막음.
+  const initialSnapshot = useRef(snapshot);
+  const [savedAt, setSavedAt] = useState(saved?.savedAt ?? null);
+  useEffect(() => {
+    if (done || snapshot === initialSnapshot.current) return;
+    const t = setTimeout(() => {
+      const at = Date.now();
+      if (saveDraft(draftKey, { savedAt: at, values: JSON.parse(snapshot) })) setSavedAt(at);
+    }, 600);
+    return () => clearTimeout(t);
+  }, [snapshot, draftKey, done]);
+
+  const discardDraft = () => {
+    if (!window.confirm("임시저장된 내용을 지우고 처음부터 다시 쓸까?")) return;
+    clearDraft(draftKey);
+    onReset();
+  };
 
   if (!user || !["editor", "admin"].includes(user.role)) {
     return <div className="max-w-md mx-auto px-5 py-20 text-center text-neutral-500">에디터 권한이 필요해.</div>;
@@ -159,7 +229,8 @@ export function RegisterMemeView({ user, setView, memes, refreshMemes, prefill, 
     const trendNums = splitCsv(trend)
       .map(Number)
       .filter((n) => !Number.isNaN(n));
-    if (trendNums.length < 2) return setError("유행 추이 수치를 2개 이상 콤마로 구분해서 입력해줘 (예: 40,52,61)");
+    if (trendNums.length === 1) return setError("관심도 추이는 비워두거나, 숫자를 2개 이상 콤마로 구분해서 입력해줘 (예: 40,52,61)");
+    const period = periodEnd.trim() ? `${periodStart.trim()} ~ ${periodEnd.trim()}` : `${periodStart.trim()} ~ 진행중`;
 
     const fields = {
       name,
@@ -172,7 +243,8 @@ export function RegisterMemeView({ user, setView, memes, refreshMemes, prefill, 
       platforms: splitCsv(platforms),
       period,
       keywords: splitCsv(keywords),
-      registeredAt,
+      // 등록 시점은 화면에서 안 받음(창화 2026-12-12) — 새 밈은 오늘, 수정은 기존 값 그대로.
+      registeredAt: editing?.registeredAt ?? new Date().toISOString(),
       buzz: Number(buzz),
       search: Number(search),
       usage: Number(usage),
@@ -197,11 +269,13 @@ export function RegisterMemeView({ user, setView, memes, refreshMemes, prefill, 
     try {
       if (editing) {
         await updateMeme(editing.id, fields);
+        clearDraft(draftKey);
         await refreshMemes();
         setView({ name: "detail", id: editing.id });
         return;
       }
       const created = await createMeme({ id: id.trim(), submissionId: prefill?.submissionId, ...fields });
+      clearDraft(draftKey);
       await refreshMemes();
       setDone(created);
     } catch (err) {
@@ -256,6 +330,17 @@ export function RegisterMemeView({ user, setView, memes, refreshMemes, prefill, 
           <a href={prefill.sourceUrl} target="_blank" rel="noreferrer" className="text-violet-600 hover:underline break-all">
             {prefill.sourceUrl}
           </a>
+        </div>
+      )}
+
+      {saved && (
+        <div className="rounded-xl bg-amber-50 ring-1 ring-amber-200 px-4 py-3 mb-5 flex flex-wrap items-center justify-between gap-2 text-sm">
+          <span className="text-amber-900">
+            임시저장된 내용을 불러왔어 <span className="text-amber-700/80">({formatSavedAt(saved.savedAt)})</span>
+          </span>
+          <button type="button" onClick={discardDraft} className="text-xs font-medium text-amber-800 underline underline-offset-2 hover:text-amber-950">
+            지우고 처음부터 쓰기
+          </button>
         </div>
       )}
 
@@ -321,16 +406,19 @@ export function RegisterMemeView({ user, setView, memes, refreshMemes, prefill, 
 
         <Section title="유행 정보" desc="언제·어디서 유행했는지와 지표.">
           <div className="grid sm:grid-cols-2 gap-4">
-            <Field label="유행 시기">
-              <input value={period} onChange={(e) => setPeriod(e.target.value)} placeholder="예: 2025.02 ~ 진행중" required className="input-field" />
-            </Field>
+            <div>
+              <span className="block text-xs font-medium text-neutral-600 mb-1.5">유행 시기</span>
+              <div className="flex items-center gap-2">
+                <input value={periodStart} onChange={(e) => setPeriodStart(e.target.value)} placeholder="2007.03" aria-label="유행 시작" required className="input-field" />
+                <span className="text-neutral-400 shrink-0">~</span>
+                <input value={periodEnd} onChange={(e) => setPeriodEnd(e.target.value)} placeholder="2008.12" aria-label="유행 끝" className="input-field" />
+              </div>
+              <span className="block text-[11px] text-neutral-400 mt-1.5">아직 유행 중이면 뒤 칸은 비워둬. "진행중"으로 들어가.</span>
+            </div>
             <Field label="주요 플랫폼" hint="콤마로 구분.">
               <input value={platforms} onChange={(e) => setPlatforms(e.target.value)} placeholder="예: 인스타그램, 틱톡" required className="input-field" />
             </Field>
           </div>
-          <Field label="등록 시점" hint="새로 등록된 밈 순서를 정할 때 써.">
-            <input type="date" value={registeredAt} onChange={(e) => setRegisteredAt(e.target.value)} required className="input-field sm:max-w-[14rem]" />
-          </Field>
           <div className="grid grid-cols-3 gap-3">
             <Field label="화제성">
               <input type="number" min="0" max="100" value={buzz} onChange={(e) => setBuzz(e.target.value)} className="input-field" />
@@ -342,8 +430,8 @@ export function RegisterMemeView({ user, setView, memes, refreshMemes, prefill, 
               <input type="number" min="0" max="100" value={usage} onChange={(e) => setUsage(e.target.value)} className="input-field" />
             </Field>
           </div>
-          <Field label="관심도 추이" hint="0~100 숫자를 콤마로 2개 이상. 상세 화면의 작은 그래프가 돼.">
-            <input value={trend} onChange={(e) => setTrend(e.target.value)} placeholder="예: 40,52,61,70,78,82" required className="input-field" />
+          <Field label="관심도 추이" optional hint="0~100 숫자를 콤마로 2개 이상. 상세 화면의 작은 그래프가 돼. 과거 밈처럼 숫자가 없으면 비워둬 — 그래프가 안 나와.">
+            <input value={trend} onChange={(e) => setTrend(e.target.value)} placeholder="예: 40,52,61,70,78,82" className="input-field" />
           </Field>
         </Section>
 
@@ -488,6 +576,11 @@ export function RegisterMemeView({ user, setView, memes, refreshMemes, prefill, 
         )}
 
         {error && <p className="text-xs text-rose-600 bg-rose-50 rounded-lg px-3 py-2">{error}</p>}
+        <p className="text-xs text-neutral-400 text-center">
+          {savedAt
+            ? `이 브라우저에 자동으로 임시저장됨 · ${formatSavedAt(savedAt)}`
+            : "쓰는 내용은 이 브라우저에 자동으로 임시저장돼. 창을 닫거나 인터넷이 끊겨도 다시 열면 이어서 쓸 수 있어."}
+        </p>
         <button type="submit" disabled={submitting} className="btn-primary w-full py-3">
           {editing ? (submitting ? "저장 중..." : "수정 저장") : submitting ? "등록 중..." : "밈으로 등록하기"}
         </button>

@@ -82,9 +82,10 @@ function memeDataFromBody(body) {
     !Array.isArray(keywords) ||
     keywords.length === 0 ||
     !Array.isArray(trend) ||
-    trend.length < 2
+    trend.length === 1
   ) {
-    return { error: "필수 항목이 비어 있어(카테고리/플랫폼/키워드는 1개 이상, 유행 추이는 2개 이상 필요)" };
+    // 유행 추이는 비워둘 수 있음(과거 밈은 숫자가 없음, 2026-12-12) — 넣을 거면 그래프가 되게 2개 이상.
+    return { error: "필수 항목이 비어 있어(카테고리/플랫폼/키워드는 1개 이상, 유행 추이는 비우거나 2개 이상)" };
   }
 
   // 아카이브 기록·근거 — 전부 선택이지만 값이 있으면 모양은 맞아야 함.
