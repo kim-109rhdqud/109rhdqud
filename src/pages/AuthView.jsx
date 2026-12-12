@@ -120,7 +120,7 @@ export function AuthView({ setView, onAuth }) {
                 {/* Field(label)로 감싸면 달력 안 빈 곳을 눌러도 버튼이 눌려 닫혀서 div로 따로 씀 */}
                 <div>
                   <span className="block text-xs font-medium text-neutral-600 mb-1.5">생년월일</span>
-                  <DatePicker value={birthDate} onChange={setBirthDate} placeholder="날짜 선택" max={toISO(new Date())} />
+                  <DatePicker value={birthDate} onChange={setBirthDate} placeholder="날짜 선택" max={toISO(new Date())} openTo="years" defaultMonth="2000-01-01" />
                 </div>
               </div>
               <Field label="휴대전화번호">

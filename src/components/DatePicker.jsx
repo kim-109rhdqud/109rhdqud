@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from "react";
-import { CalendarDays, ChevronLeft, ChevronRight, X } from "lucide-react";
+import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight, X } from "lucide-react";
 import { toISO } from "../lib/dates";
 
 // 브라우저 기본 달력(<input type="date">) 대신 쓰는 달력(2026-12-12). 기본 달력은 브라우저마다 모양이 다르고
@@ -36,63 +36,80 @@ function usePopover() {
 }
 
 // 달력 본체. selected: 고른 날짜(하나), range: [시작, 끝](기간), hoverEnd: 끝을 고르는 중 마우스가 올라간 날.
-function Calendar({ initialMonth, selected, range, onPick, onHover, min, max }) {
+function Calendar({ initialMonth, selected, range, onPick, onHover, min, max, openTo = "days" }) {
   const [view, setView] = useState(() => {
     const d = parseISO(initialMonth) ?? new Date();
     return { y: d.getFullYear(), m: d.getMonth() };
   });
-  // "days" = 날짜 칸, "months" = 그 해의 12달, "years" = 12년씩
-  const [mode, setMode] = useState("days");
+  // "days" = 날짜 칸, "years" = 연도 목록(스크롤), "months" = 12달. 머리줄의 연도·월을 각각 눌러서 바로 바꿈.
+  const [mode, setMode] = useState(openTo);
   const today = todayISO();
   const maxYear = parseISO(max)?.getFullYear() ?? new Date().getFullYear() + 10;
-  const minYear = parseISO(min)?.getFullYear() ?? 1900;
+  const minYear = parseISO(min)?.getFullYear() ?? 1920;
+  const yearListRef = useRef(null);
+  useEffect(() => {
+    if (mode !== "years") return;
+    yearListRef.current?.querySelector("[data-on]")?.scrollIntoView({ block: "center" });
+  }, [mode]);
 
-  const shift = (n) => {
-    if (mode === "years") return setView((v) => ({ ...v, y: v.y + n * 12 }));
-    if (mode === "months") return setView((v) => ({ ...v, y: v.y + n }));
+  const shift = (n) =>
     setView((v) => {
       const d = new Date(v.y, v.m + n, 1);
       return { y: d.getFullYear(), m: d.getMonth() };
     });
-  };
 
   const first = new Date(view.y, view.m, 1);
   const start = addDays(first, -first.getDay());
   const cells = Array.from({ length: 42 }, (_, i) => addDays(start, i));
   const [r0, r1] = range ?? [];
-  const yearPageStart = view.y - (((view.y - 1900) % 12) + 12) % 12;
+  const years = Array.from({ length: maxYear - minYear + 1 }, (_, i) => maxYear - i);
+
+  const headBtn = (on) =>
+    `inline-flex items-center gap-0.5 px-2 py-1 rounded-lg text-sm font-medium transition-colors ${
+      on ? "bg-violet-50 text-violet-700" : "text-neutral-900 hover:bg-neutral-100"
+    }`;
 
   return (
     <div className="w-[17.5rem] p-3">
       <div className="flex items-center justify-between mb-2">
-        <button type="button" onClick={() => shift(-1)} aria-label="이전" className="w-8 h-8 rounded-lg flex items-center justify-center text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900">
-          <ChevronLeft size={16} />
-        </button>
         <button
           type="button"
-          onClick={() => setMode(mode === "days" ? "months" : mode === "months" ? "years" : "days")}
-          className="px-2.5 py-1 rounded-lg text-sm font-medium text-neutral-900 hover:bg-neutral-100"
-          title="연·월 고르기"
+          onClick={() => shift(-1)}
+          aria-label="이전 달"
+          className={`w-8 h-8 rounded-lg flex items-center justify-center text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900 ${mode !== "days" ? "invisible" : ""}`}
         >
-          {mode === "years" ? `${yearPageStart} – ${yearPageStart + 11}` : mode === "months" ? `${view.y}년` : `${view.y}년 ${view.m + 1}월`}
+          <ChevronLeft size={16} />
         </button>
-        <button type="button" onClick={() => shift(1)} aria-label="다음" className="w-8 h-8 rounded-lg flex items-center justify-center text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900">
+        <div className="flex items-center">
+          <button type="button" onClick={() => setMode(mode === "years" ? "days" : "years")} aria-expanded={mode === "years"} className={headBtn(mode === "years")}>
+            {view.y}년 <ChevronDown size={14} className={`transition-transform ${mode === "years" ? "rotate-180" : ""}`} />
+          </button>
+          <button type="button" onClick={() => setMode(mode === "months" ? "days" : "months")} aria-expanded={mode === "months"} className={headBtn(mode === "months")}>
+            {view.m + 1}월 <ChevronDown size={14} className={`transition-transform ${mode === "months" ? "rotate-180" : ""}`} />
+          </button>
+        </div>
+        <button
+          type="button"
+          onClick={() => shift(1)}
+          aria-label="다음 달"
+          className={`w-8 h-8 rounded-lg flex items-center justify-center text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900 ${mode !== "days" ? "invisible" : ""}`}
+        >
           <ChevronRight size={16} />
         </button>
       </div>
 
       {mode === "years" && (
-        <div className="grid grid-cols-3 gap-1">
-          {Array.from({ length: 12 }, (_, i) => yearPageStart + i).map((y) => (
+        <div ref={yearListRef} className="grid grid-cols-4 gap-1 h-64 overflow-y-auto overscroll-contain pr-1">
+          {years.map((y) => (
             <button
               key={y}
               type="button"
-              disabled={y < minYear || y > maxYear}
+              data-on={y === view.y ? "" : undefined}
               onClick={() => {
                 setView((v) => ({ ...v, y }));
                 setMode("months");
               }}
-              className={`h-10 rounded-lg text-sm transition-colors disabled:opacity-25 ${
+              className={`h-10 rounded-lg text-sm transition-colors ${
                 y === view.y ? "bg-violet-600 text-white font-medium" : "text-neutral-700 hover:bg-violet-50 hover:text-violet-700"
               }`}
             >
@@ -103,7 +120,7 @@ function Calendar({ initialMonth, selected, range, onPick, onHover, min, max }) 
       )}
 
       {mode === "months" && (
-        <div className="grid grid-cols-3 gap-1">
+        <div className="grid grid-cols-3 gap-1 h-64 content-center">
           {Array.from({ length: 12 }, (_, m) => (
             <button
               key={m}
@@ -112,7 +129,7 @@ function Calendar({ initialMonth, selected, range, onPick, onHover, min, max }) 
                 setView((v) => ({ ...v, m }));
                 setMode("days");
               }}
-              className={`h-10 rounded-lg text-sm transition-colors ${
+              className={`h-12 rounded-lg text-sm transition-colors ${
                 m === view.m ? "bg-violet-600 text-white font-medium" : "text-neutral-700 hover:bg-violet-50 hover:text-violet-700"
               }`}
             >
@@ -206,7 +223,8 @@ function useAlign(ref) {
   return [alignRight ? "!left-auto right-0" : "", measure];
 }
 
-export function DatePicker({ value, onChange, placeholder = "날짜 선택", min, max, id }) {
+// openTo="years": 값이 비어 있으면 연도 목록부터 열림(생년월일처럼 먼 날짜). defaultMonth: 비어 있을 때 처음 보여줄 달.
+export function DatePicker({ value, onChange, placeholder = "날짜 선택", min, max, id, openTo, defaultMonth }) {
   const { open, setOpen, ref } = usePopover();
   const [alignClass, measure] = useAlign(ref);
   const autoId = useId();
@@ -226,7 +244,8 @@ export function DatePicker({ value, onChange, placeholder = "날짜 선택", min
       {open && (
         <div role="dialog" aria-label="날짜 고르기" className={`${panelClass} ${alignClass}`}>
           <Calendar
-            initialMonth={value || max}
+            initialMonth={value || defaultMonth || max}
+            openTo={value ? "days" : openTo}
             selected={value}
             min={min}
             max={max}
