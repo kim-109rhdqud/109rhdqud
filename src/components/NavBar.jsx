@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { ChevronDown, FileText, Heart, Inbox, LogOut, Megaphone, BarChart3, PlusCircle, Search, Settings, ShieldCheck, Tags, UserRound } from "lucide-react";
+import { ChevronDown, FileText, Heart, Inbox, LogOut, Megaphone, BarChart3, Moon, PlusCircle, Search, Settings, ShieldCheck, Sun, Tags, UserRound } from "lucide-react";
+import { useTheme } from "../lib/theme";
 import { Logo } from "./Logo";
 import { SearchBar } from "./SearchBar";
 
@@ -36,7 +37,7 @@ function UserMenu({ user, setView, onLogout }) {
           open ? "bg-neutral-100" : "hover:bg-neutral-100"
         }`}
       >
-        <span className="w-7 h-7 rounded-full brand-gradient text-white text-xs font-medium flex items-center justify-center shrink-0">
+        <span className="w-7 h-7 rounded-full brand-gradient text-on-accent text-xs font-medium flex items-center justify-center shrink-0">
           {user.nickname.slice(0, 1)}
         </span>
         <span className="text-sm text-neutral-700 max-w-[6rem] truncate hidden sm:inline">{user.nickname}</span>
@@ -123,6 +124,7 @@ function UserMenu({ user, setView, onLogout }) {
 
 export function NavBar({ view, setView, user, onLogout, memes }) {
   const [navSearch, setNavSearch] = useState(false);
+  const { theme, toggle } = useTheme();
 
   return (
     <header className="sticky top-0 z-30 bg-white/80 backdrop-blur-md border-b border-neutral-200/80">
@@ -144,6 +146,14 @@ export function NavBar({ view, setView, user, onLogout, memes }) {
           </button>
         </nav>
         <div className="ml-auto flex items-center gap-4">
+          <button
+            onClick={toggle}
+            aria-label={theme === "dark" ? "밝은 화면으로" : "어두운 화면으로"}
+            title={theme === "dark" ? "밝은 화면으로" : "어두운 화면으로"}
+            className="text-neutral-500 hover:text-neutral-900 transition-colors"
+          >
+            {theme === "dark" ? <Sun size={16} /> : <Moon size={16} />}
+          </button>
           <button
             onClick={() => setView({ name: "submit" })}
             aria-label="제보하기"

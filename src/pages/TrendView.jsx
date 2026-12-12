@@ -18,7 +18,7 @@ const PERIODS = [
 ];
 
 const RANK_BADGE = [
-  "brand-gradient text-white shadow-[0_4px_14px_-4px_rgba(124,58,237,0.6)]",
+  "brand-gradient text-on-accent shadow-[0_4px_14px_-4px_rgba(124,58,237,0.6)]",
   "bg-neutral-800 text-white",
   "bg-amber-100 text-amber-800",
 ];

@@ -3,7 +3,7 @@ import { useEffect, useRef } from "react";
 const VARIANT_CLASS = {
   solid: {
     base: "text-sm px-3.5 py-1.5 rounded-full transition-all duration-150",
-    active: "brand-gradient text-white shadow-[0_2px_10px_-2px_rgba(124,58,237,0.5)]",
+    active: "brand-gradient text-on-accent shadow-[0_2px_10px_-2px_rgba(124,58,237,0.5)]",
     inactive: "text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900",
   },
   outline: {

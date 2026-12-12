@@ -99,7 +99,7 @@ function FacetGroup({ title, options, selected, onToggle, onClear, initial = 6, 
                           on ? "brand-gradient" : "ring-1 ring-inset ring-neutral-300 bg-white"
                         }`}
                       >
-                        {on && <Check size={11} strokeWidth={3} className="text-white" />}
+                        {on && <Check size={11} strokeWidth={3} className="text-on-accent" />}
                       </span>
                       {o.dot && <span className={`w-1.5 h-1.5 shrink-0 rounded-full ${o.dot}`} />}
                       {o.letter && (
@@ -335,7 +335,7 @@ export function DictionaryView({ setView, memes, user, initialCat }) {
           ) : memes.length === 0 ? (
             <div className="surface-card px-6 py-16 text-center">
               <div className="mx-auto mb-5 w-14 h-14 rounded-2xl brand-gradient grid place-items-center shadow-[0_8px_24px_-8px_rgba(124,58,237,0.6)]">
-                <BookOpen size={26} className="text-white" />
+                <BookOpen size={26} className="text-on-accent" />
               </div>
               <h2 className="font-serif-kr text-xl text-neutral-900 mb-2">사전이 아직 비어 있어</h2>
               <p className="text-sm text-neutral-500 mb-6">

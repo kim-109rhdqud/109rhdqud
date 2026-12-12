@@ -42,7 +42,7 @@ export function SubmitMemeView({ user, setView }) {
   if (done) {
     return (
       <div className="max-w-sm mx-auto px-5 py-20 text-center pop-in">
-        <div className="w-14 h-14 rounded-full brand-gradient text-white flex items-center justify-center mx-auto mb-5">
+        <div className="w-14 h-14 rounded-full brand-gradient text-on-accent flex items-center justify-center mx-auto mb-5">
           <Megaphone size={22} />
         </div>
         <h1 className="font-serif-kr text-2xl mb-2">제보 접수 완료</h1>
