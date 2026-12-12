@@ -250,12 +250,12 @@ export function DetailView({ id, setView, user, scraps, toggleScrap, memeById, r
             </div>
             <div className="surface-card p-5">
               <h2 className="font-serif-kr text-sm text-neutral-900 mb-4">유행 지표</h2>
-              <div className="space-y-4 mb-6">
+              <div className={`space-y-4 ${meme.popularity.trend.length >= 2 ? "mb-6" : ""}`}>
                 <MetricBar label="화제성" value={meme.popularity.buzz} />
                 <MetricBar label="검색량" value={meme.popularity.search} />
                 <MetricBar label="사용 빈도" value={meme.popularity.usage} />
               </div>
-              <Sparkline label="최근 관심도 추이" values={meme.popularity.trend} />
+              {meme.popularity.trend.length >= 2 && <Sparkline label="최근 관심도 추이" values={meme.popularity.trend} />}
             </div>
           </div>
         </aside>
