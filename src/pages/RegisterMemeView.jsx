@@ -288,7 +288,7 @@ function RegisterMemeForm({ user, setView, memes, refreshMemes, prefill, editing
   if (done) {
     return (
       <div className="max-w-sm mx-auto px-5 py-20 text-center pop-in">
-        <div className="w-14 h-14 rounded-full brand-gradient text-white flex items-center justify-center mx-auto mb-5">
+        <div className="w-14 h-14 rounded-full brand-gradient text-on-accent flex items-center justify-center mx-auto mb-5">
           <Sparkles size={22} />
         </div>
         <h1 className="font-serif-kr text-2xl mb-2">등록 완료</h1>
@@ -372,7 +372,7 @@ function RegisterMemeForm({ user, setView, memes, refreshMemes, prefill, editing
                   aria-pressed={categories.includes(c)}
                   className={`rounded-full px-3 py-1.5 text-xs font-medium ring-1 transition-colors ${
                     categories.includes(c)
-                      ? "bg-violet-600 text-white ring-violet-600"
+                      ? "bg-accent text-on-accent ring-accent"
                       : "bg-white text-neutral-600 ring-neutral-200 hover:ring-neutral-400"
                   }`}
                 >

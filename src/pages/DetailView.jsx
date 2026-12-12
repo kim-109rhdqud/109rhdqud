@@ -104,7 +104,7 @@ export function DetailView({ id, setView, user, scraps, toggleScrap, memeById, r
             onClick={() => (user ? toggleScrap(meme.id) : setView({ name: "auth" }))}
             className={`shrink-0 flex items-center gap-1.5 text-sm rounded-full px-3.5 py-2 transition-all duration-150 ${
               isScrapped
-                ? "bg-rose-500 text-white shadow-[0_4px_14px_-4px_rgba(244,63,94,0.6)]"
+                ? "bg-rose-500 text-on-accent shadow-[0_4px_14px_-4px_rgba(244,63,94,0.6)]"
                 : "ring-1 ring-neutral-200 text-neutral-600 hover:ring-rose-300 hover:text-rose-500 bg-white"
             }`}
           >
@@ -135,7 +135,7 @@ export function DetailView({ id, setView, user, scraps, toggleScrap, memeById, r
         {/* 본문 */}
         <div className="min-w-0">
           {/* 한 줄 요약 */}
-          <div className="rounded-2xl p-5 sm:p-6 text-white relative overflow-hidden mb-4">
+          <div className="rounded-2xl p-5 sm:p-6 text-on-accent relative overflow-hidden mb-4">
             <div className="absolute inset-0 brand-gradient" />
             <div className="relative text-xs font-medium tracking-wider opacity-80 mb-1.5">한 줄 요약</div>
             <p className="relative font-serif-kr text-lg sm:text-xl leading-snug">{meme.oneLineSummary}</p>

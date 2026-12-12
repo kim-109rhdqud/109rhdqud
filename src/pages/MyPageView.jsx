@@ -29,7 +29,7 @@ export function MyPageView({ user, scraps, recentlyViewed, setView, memes, memeB
     <div className="max-w-5xl mx-auto px-5 py-10">
       <div className="flex items-center justify-between gap-4 mb-12">
         <div className="flex items-center gap-3.5">
-          <span className="w-12 h-12 rounded-full brand-gradient text-white flex items-center justify-center font-serif-kr text-lg shadow-[0_4px_14px_-4px_rgba(124,58,237,0.5)]">
+          <span className="w-12 h-12 rounded-full brand-gradient text-on-accent flex items-center justify-center font-serif-kr text-lg shadow-[0_4px_14px_-4px_rgba(124,58,237,0.5)]">
             {user.nickname.slice(0, 1)}
           </span>
           <div>

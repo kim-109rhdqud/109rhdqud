@@ -110,7 +110,7 @@ function Calendar({ initialMonth, selected, range, onPick, onHover, min, max, op
                 setMode("months");
               }}
               className={`h-10 rounded-lg text-sm transition-colors ${
-                y === view.y ? "bg-violet-600 text-white font-medium" : "text-neutral-700 hover:bg-violet-50 hover:text-violet-700"
+                y === view.y ? "bg-accent text-on-accent font-medium" : "text-neutral-700 hover:bg-violet-50 hover:text-violet-700"
               }`}
             >
               {y}
@@ -130,7 +130,7 @@ function Calendar({ initialMonth, selected, range, onPick, onHover, min, max, op
                 setMode("days");
               }}
               className={`h-12 rounded-lg text-sm transition-colors ${
-                m === view.m ? "bg-violet-600 text-white font-medium" : "text-neutral-700 hover:bg-violet-50 hover:text-violet-700"
+                m === view.m ? "bg-accent text-on-accent font-medium" : "text-neutral-700 hover:bg-violet-50 hover:text-violet-700"
               }`}
             >
               {m + 1}월
@@ -173,7 +173,7 @@ function Calendar({ initialMonth, selected, range, onPick, onHover, min, max, op
                     aria-pressed={isSel}
                     className={`relative w-9 h-9 rounded-full text-sm transition-colors disabled:opacity-25 disabled:pointer-events-none ${
                       isSel
-                        ? "brand-gradient text-white font-semibold shadow-[0_4px_12px_-4px_rgba(124,58,237,0.6)]"
+                        ? "brand-gradient text-on-accent font-semibold shadow-[0_4px_12px_-4px_rgba(124,58,237,0.6)]"
                         : inRange
                           ? "text-violet-800 hover:bg-violet-100"
                           : inMonth

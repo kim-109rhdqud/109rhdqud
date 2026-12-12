@@ -40,7 +40,7 @@ export default function App() {
 
   return (
     <CategoriesContext.Provider value={categories}>
-      <div className="font-sans-kr min-h-screen bg-neutral-50 text-neutral-900">
+      <div className="font-sans-kr min-h-screen text-neutral-900">
         <NavBar view={view} setView={setView} user={user} onLogout={logout} memes={memes} />
 
         {memesLoading ? (

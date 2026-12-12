@@ -46,7 +46,7 @@ export function Sparkline({ label, values }) {
           strokeLinejoin="round"
           vectorEffect="non-scaling-stroke"
         />
-        <circle cx={lastX} cy={lastY} r="3" fill="#d946ef" stroke="white" strokeWidth="1.5" />
+        <circle cx={lastX} cy={lastY} r="3" fill="#d946ef" strokeWidth="1.5" style={{ stroke: "var(--color-white)" }} />
       </svg>
     </div>
   );

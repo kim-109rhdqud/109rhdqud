@@ -16,7 +16,7 @@ const PERIODS = [
 ];
 
 const RANK_BADGE = [
-  "brand-gradient text-white shadow-[0_4px_14px_-4px_rgba(124,58,237,0.6)]",
+  "brand-gradient text-on-accent shadow-[0_4px_14px_-4px_rgba(124,58,237,0.6)]",
   "bg-neutral-800 text-white",
   "bg-amber-100 text-amber-800",
 ];
@@ -68,7 +68,7 @@ export function HomeView({ setView, memes }) {
     <div className="max-w-5xl mx-auto px-5">
       <section className="relative pt-20 pb-14 text-center overflow-hidden">
         {/* 은은하게 흐린 그라데이션 블롭 — 배경에 깊이감을 주되 텍스트 가독성은 안 건드림 */}
-        <div className="absolute -top-24 left-1/2 -translate-x-1/2 w-[640px] max-w-full h-[320px] rounded-full bg-gradient-to-br from-violet-400 via-fuchsia-300 to-rose-300 opacity-25 blur-3xl pointer-events-none" />
+        <div className="absolute -top-24 left-1/2 -translate-x-1/2 w-[640px] max-w-full h-[320px] rounded-full bg-gradient-to-br from-violet-400 via-fuchsia-300 to-rose-300 opacity-25 dark:opacity-15 blur-3xl pointer-events-none" />
 
         <div className="relative">
           <h1 className="font-serif-kr text-black leading-tight">
