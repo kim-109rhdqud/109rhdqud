@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { CheckCircle2 } from "lucide-react";
+import { DatePicker } from "../components/DatePicker";
+import { toISO } from "../lib/dates";
 import { Field } from "../components/Field";
 import { login, signup } from "../lib/api";
 
@@ -21,6 +23,8 @@ export function AuthView({ setView, onAuth }) {
   const submit = async (e) => {
     e.preventDefault();
     setError("");
+    // 달력은 기본 입력이 아니라서 required가 안 걸림 — 직접 확인.
+    if (mode === "signup" && !birthDate) return setError("생년월일을 골라줘");
     setSubmitting(true);
     try {
       const user =
@@ -113,9 +117,11 @@ export function AuthView({ setView, onAuth }) {
                 <Field label="실명">
             <input value={realName} onChange={(e) => setRealName(e.target.value)} required className="input-field" />
           </Field>
-                <Field label="생년월일">
-            <input value={birthDate} onChange={(e) => setBirthDate(e.target.value)} type="date" required className="input-field" />
-          </Field>
+                {/* Field(label)로 감싸면 달력 안 빈 곳을 눌러도 버튼이 눌려 닫혀서 div로 따로 씀 */}
+                <div>
+                  <span className="block text-xs font-medium text-neutral-600 mb-1.5">생년월일</span>
+                  <DatePicker value={birthDate} onChange={setBirthDate} placeholder="날짜 선택" max={toISO(new Date())} openTo="years" defaultMonth="2000-01-01" />
+                </div>
               </div>
               <Field label="휴대전화번호">
             <input value={phone} onChange={(e) => setPhone(e.target.value)} type="tel" placeholder="010-1234-5678" required className="input-field" />

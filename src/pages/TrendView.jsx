@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { Check } from "lucide-react";
+import { DateRangePicker } from "../components/DatePicker";
+import { toISO } from "../lib/dates";
 import { RankChange } from "../components/RankChange";
 import { CategoryTag } from "../components/CategoryTag";
 import { useCategories } from "../lib/categoriesContext";
@@ -74,11 +76,15 @@ export function TrendView({ setView, memes }) {
           ))}
         </div>
         {period === "custom" && (
-          <div className="flex items-center gap-2 text-sm text-neutral-600">
-            <input type="date" value={customStart} onChange={(e) => setCustomStart(e.target.value)} className="input-field w-auto bg-white" />
-            <span className="text-neutral-300">~</span>
-            <input type="date" value={customEnd} onChange={(e) => setCustomEnd(e.target.value)} className="input-field w-auto bg-white" />
-          </div>
+          <DateRangePicker
+            start={customStart}
+            end={customEnd}
+            max={toISO(new Date())}
+            onChange={(s, e) => {
+              setCustomStart(s);
+              setCustomEnd(e);
+            }}
+          />
         )}
         <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
           <button
