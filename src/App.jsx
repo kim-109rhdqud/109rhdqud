@@ -19,6 +19,7 @@ import { SubmitMemeView } from "./pages/SubmitMemeView";
 import { MySubmissionsView } from "./pages/MySubmissionsView";
 import { SubmissionQueueView } from "./pages/SubmissionQueueView";
 import { RegisterMemeView } from "./pages/RegisterMemeView";
+import { usePageMeta } from "./lib/usePageMeta";
 
 export default function App() {
   const {
@@ -37,6 +38,7 @@ export default function App() {
     recentlyViewed,
     logout,
   } = useAppState();
+  usePageMeta(view, { memeById, count: memes.length, loading: memesLoading });
 
   return (
     <CategoriesContext.Provider value={categories}>
