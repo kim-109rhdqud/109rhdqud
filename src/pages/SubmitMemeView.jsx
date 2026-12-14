@@ -3,6 +3,7 @@ import { Megaphone } from "lucide-react";
 import { Field } from "../components/Field";
 import { createSubmission } from "../lib/api";
 import { useCategories } from "../lib/categoriesContext";
+import { SelectMenu } from "../components/SelectMenu";
 
 export function SubmitMemeView({ user, setView }) {
   const categoryNames = useCategories().map((c) => c.name);
@@ -79,14 +80,14 @@ export function SubmitMemeView({ user, setView }) {
           <Field label="밈 이름">
             <input value={name} onChange={(e) => setName(e.target.value)} placeholder="예: 킹받네" required className="input-field" />
           </Field>
-          <Field label="카테고리">
-            <select value={category} onChange={(e) => setCategory(e.target.value)} className="input-field bg-white">
-              {categoryNames.map((c) => (
-                <option key={c} value={c}>
-                  {c}
-                </option>
-              ))}
-            </select>
+          <Field label="카테고리" as="div">
+            <SelectMenu
+              variant="field"
+              label="카테고리"
+              options={categoryNames.map((c) => ({ key: c, label: c }))}
+              value={category}
+              onChange={setCategory}
+            />
           </Field>
           <Field label="한 줄 설명" hint="무슨 뜻이고 어디서 쓰이는지 짧게 적어줘.">
             <textarea

@@ -5,6 +5,7 @@ import { useCategories } from "../lib/categoriesContext";
 import { CATEGORY_COLORS } from "../data/categoryColors";
 import { GRADES } from "../data/grades";
 import { memeMatchScore } from "../lib/search";
+import { SelectMenu } from "../components/SelectMenu";
 
 // 밈 사전(2026-12-08 리디자인). 쇼핑몰식 필터 — 카테고리·등급·키워드(=태그)를 체크박스로 여러 개 고름.
 // 같은 칸 안에서는 "하나라도 맞으면"(OR), 칸끼리는 "모두 맞아야"(AND).
@@ -13,11 +14,22 @@ import { memeMatchScore } from "../lib/search";
 // 데스크톱은 왼쪽 사이드바, 모바일은 "필터" 버튼 → 아래에서 올라오는 시트.
 
 const SORTS = [
-  { key: "popular", label: "인기순" },
-  { key: "recent", label: "최근 유행순" },
-  { key: "alpha", label: "가나다순" },
-  { key: "registered", label: "최신 등록순" },
+  { key: "popular", label: "인기순", desc: "화제성 높은 순" },
+  { key: "recent", label: "최근 유행순", desc: "유행이 늦게 시작된 것부터" },
+  { key: "alpha", label: "가나다순", desc: "이름 ㄱ → ㅎ" },
+  { key: "registered", label: "최신 등록순", desc: "사전에 최근 올라온 것부터" },
 ];
+
+// "최근 유행순" 기준 — 유행 시기(period)의 시작 연·월. 없으면 대중화 시점. 둘 다 없으면 맨 뒤.
+// period는 "2007.03 ~ 2008.12", "1999 ~ 2000년대 초"처럼 자유 형식이라 처음 나오는 연도(·월)만 읽음.
+// (예전엔 rank.daily(실시간 순위)로 정렬했는데, 새로 등록하는 밈은 순위가 없어서 화면이 멈췄음.)
+function trendStartKey(m) {
+  for (const text of [m.period, m.popularized?.date]) {
+    const hit = /(\d{4})(?:\.(\d{1,2}))?/.exec(text ?? "");
+    if (hit) return Number(hit[1]) * 100 + Number(hit[2] ?? 0);
+  }
+  return -1;
+}
 
 const NO_GRADE = "none";
 const LETTER_TONE = {
@@ -187,7 +199,7 @@ export function DictionaryView({ setView, memes, user, initialCat }) {
 
   let list = bySearch.filter((m) => Object.entries(FACETS).every(([k, fn]) => fn(m, sel[k])));
   if (sort === "popular") list = [...list].sort((a, b) => b.popularity.buzz - a.popularity.buzz);
-  if (sort === "recent") list = [...list].sort((a, b) => (a.rank.daily.r ?? 999) - (b.rank.daily.r ?? 999));
+  if (sort === "recent") list = [...list].sort((a, b) => trendStartKey(b) - trendStartKey(a) || b.popularity.buzz - a.popularity.buzz);
   if (sort === "alpha") list = [...list].sort((a, b) => a.name.localeCompare(b.name, "ko"));
   if (sort === "registered") list = [...list].sort((a, b) => new Date(b.registeredAt) - new Date(a.registeredAt));
 
@@ -291,16 +303,7 @@ export function DictionaryView({ setView, memes, user, initialCat }) {
                 결과 <b className="font-semibold text-neutral-900 tabular-nums">{list.length}</b>개
               </span>
             </div>
-            <label className="inline-flex items-center gap-1.5 text-sm text-neutral-600">
-              <ArrowUpDown size={14} className="text-neutral-400" />
-              <select value={sort} onChange={(e) => setSort(e.target.value)} className="bg-transparent outline-none cursor-pointer hover:text-neutral-900">
-                {SORTS.map((s) => (
-                  <option key={s.key} value={s.key}>
-                    {s.label}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <SelectMenu options={SORTS} value={sort} onChange={setSort} icon={ArrowUpDown} label="정렬" />
           </div>
 
           {/* 고른 조건 */}

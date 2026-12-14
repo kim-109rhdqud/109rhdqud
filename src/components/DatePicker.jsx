@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight, X } from "lucide-react";
 import { toISO } from "../lib/dates";
+import { usePopover } from "../lib/usePopover";
 
 // 브라우저 기본 달력(<input type="date">) 대신 쓰는 달력(2026-12-12). 기본 달력은 브라우저마다 모양이 다르고
 // 사이트 디자인과 따로 놀아서 직접 만듦. 값은 기본 입력과 같은 "YYYY-MM-DD" 문자열(빈 값은 "").
@@ -16,24 +17,6 @@ function parseISO(s) {
 const formatDot = (s) => (s ? s.replaceAll("-", ".") : "");
 const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
 const todayISO = () => toISO(new Date());
-
-// 바깥을 누르거나 Esc를 누르면 닫힘.
-function usePopover() {
-  const [open, setOpen] = useState(false);
-  const ref = useRef(null);
-  useEffect(() => {
-    if (!open) return;
-    const onDown = (e) => ref.current && !ref.current.contains(e.target) && setOpen(false);
-    const onKey = (e) => e.key === "Escape" && setOpen(false);
-    document.addEventListener("mousedown", onDown);
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("mousedown", onDown);
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [open]);
-  return { open, setOpen, ref };
-}
 
 // 달력 본체. selected: 고른 날짜(하나), range: [시작, 끝](기간), hoverEnd: 끝을 고르는 중 마우스가 올라간 날.
 function Calendar({ initialMonth, selected, range, onPick, onHover, min, max, openTo = "days" }) {

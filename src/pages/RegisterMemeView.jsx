@@ -4,6 +4,7 @@ import { createMeme, updateMeme } from "../lib/api";
 import { useCategories } from "../lib/categoriesContext";
 import { Field } from "../components/Field";
 import { GRADES } from "../data/grades";
+import { SelectMenu } from "../components/SelectMenu";
 
 // 등재 기준(창화, 2026-12-08). [기준, 설명]
 const CRITERIA = [
@@ -472,17 +473,19 @@ function RegisterMemeForm({ user, setView, memes, refreshMemes, prefill, editing
 
         {/* 아카이브 기록·근거 — "데이터 수집 방안" 양식. 전부 선택이라 지금 유행 중인 밈은 비워두고 등록해도 됨. */}
         <Section title="기록과 근거" desc="과거 밈을 검증된 아카이브로 만들 때 채워. 날짜는 2007 / 2007.03 / 2007.03.12 형식." optional>
-          <label className="block">
+          <div>
             <span className="block text-xs font-medium text-neutral-600 mb-1.5">등급</span>
-            <select value={grade} onChange={(e) => setGrade(e.target.value)} className="input-field bg-white">
-              <option value="">미분류 (아직 판정 안 함)</option>
-              {Object.entries(GRADES).map(([k, g]) => (
-                <option key={k} value={k}>
-                  {g.label} — {g.desc}
-                </option>
-              ))}
-            </select>
-          </label>
+            <SelectMenu
+              variant="field"
+              label="등급"
+              options={[
+                { key: "", label: "미분류", desc: "아직 판정 안 함" },
+                ...Object.entries(GRADES).map(([k, g]) => ({ key: k, label: g.label, desc: g.desc })),
+              ]}
+              value={grade}
+              onChange={setGrade}
+            />
+          </div>
           <div className="rounded-lg bg-violet-50/50 ring-1 ring-violet-200 p-4">
             <span className="block text-xs font-medium text-violet-700">대중화 시점 · 등재 연도 기준</span>
             <span className="block text-[11px] text-neutral-400 mt-0.5 mb-1.5">
