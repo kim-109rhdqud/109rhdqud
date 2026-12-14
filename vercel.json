@@ -1,11 +1,25 @@
 {
   "functions": {
-    "api/*.js": { "maxDuration": 30 }
+    "api/*.js": {
+      "maxDuration": 30,
+      "includeFiles": "dist/index.html"
+    }
   },
   "routes": [
-    { "src": "/", "dest": "/api/page?path=/" },
-    { "handle": "filesystem" },
-    { "src": "/sitemap.xml", "dest": "/api/sitemap" },
-    { "src": "/(.*)", "dest": "/api/page?path=/$1" }
+    {
+      "src": "/",
+      "dest": "/api/page?path=/"
+    },
+    {
+      "handle": "filesystem"
+    },
+    {
+      "src": "/sitemap.xml",
+      "dest": "/api/sitemap"
+    },
+    {
+      "src": "/(.*)",
+      "dest": "/api/page?path=/$1"
+    }
   ]
 }

@@ -17,12 +17,33 @@ let memesCache = { at: 0, data: null };
 const esc = (s) =>
   String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
+// 빌드된 index.html 가져오기. ① 함수 번들에 같이 넣은 dist/index.html(vercel.json includeFiles)을 먼저 읽고
+// ② 없으면 HTTP로 받음. 주의: 요청의 host는 보호(Vercel 로그인)가 걸린 배포 주소일 수 있어서, 거기서 받으면
+// 로그인 화면 HTML이 200으로 옴(2026-12-14 운영 사고) — 그래서 <!--seo--> 표시가 있는 진짜 템플릿만 받아들임.
+const isTemplate = (html) => typeof html === "string" && html.includes("<!--seo-->") && html.includes('<div id="root"></div>');
+
 async function getTemplate(origin) {
   if (templateCache) return templateCache;
-  const r = await fetch(`${origin}/index.html`);
-  if (!r.ok) throw new Error(`index.html ${r.status}`);
-  templateCache = await r.text();
-  return templateCache;
+  const { readFile } = await import("node:fs/promises");
+  const { join } = await import("node:path");
+  for (const file of [join(process.cwd(), "dist", "index.html"), new URL("../dist/index.html", import.meta.url)]) {
+    try {
+      const html = await readFile(file, "utf8");
+      if (isTemplate(html)) return (templateCache = { html, source: "file" });
+    } catch {
+      // 다음 후보로
+    }
+  }
+  for (const base of [SITE_URL, origin]) {
+    try {
+      const r = await fetch(`${base}/index.html`);
+      const html = r.ok ? await r.text() : null;
+      if (isTemplate(html)) return (templateCache = { html, source: base === SITE_URL ? "site" : "origin" });
+    } catch {
+      // 다음 후보로
+    }
+  }
+  throw new Error("index.html 템플릿을 못 찾음");
 }
 
 async function getMemes() {
@@ -135,7 +156,9 @@ export default async function handler(req, res) {
 
   let template;
   try {
-    template = await getTemplate(origin);
+    const t = await getTemplate(origin);
+    template = t.html;
+    res.setHeader("X-Template-Source", t.source);
   } catch (e) {
     console.error("page: template fetch failed", e.message);
     res.statusCode = 502;
