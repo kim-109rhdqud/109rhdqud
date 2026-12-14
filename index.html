@@ -4,7 +4,19 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>trend-book</title>
+    <!-- 기본 제목·설명·공유 카드. 실제 배포에선 api/page.js가 아래 seo 표시 사이를 페이지별 내용으로 갈아끼움. -->
+    <!--seo-->
+    <title>유행도감 — 유행어·밈의 뜻과 유래 사전</title>
+    <meta name="description" content="한 시대를 지나간 말과 현상을 근거와 함께 모은 사전. 유행어·밈의 뜻과 유래, 유행 시기를 찾아봐." />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="유행도감" />
+    <meta property="og:title" content="유행도감 — 유행어·밈의 뜻과 유래 사전" />
+    <meta property="og:description" content="한 시대를 지나간 말과 현상을 근거와 함께 모은 사전. 유행어·밈의 뜻과 유래, 유행 시기를 찾아봐." />
+    <meta property="og:image" content="https://109rhdqud.vercel.app/og.png" />
+    <meta property="og:locale" content="ko_KR" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <!--/seo-->
+    <meta name="theme-color" content="#7c3aed" />
     <!-- 다크모드를 그리기 전에 먼저 정함(안 그러면 흰 화면이 번쩍함). 규칙은 src/lib/theme.js와 같아야 함. -->
     <script>
       (function () {

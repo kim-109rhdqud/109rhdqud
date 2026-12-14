@@ -1,0 +1,16 @@
+# 유행도감 — 로그인·개인·관리·입력 화면은 검색에서 제외 (src/lib/seo.js의 PRIVATE_VIEWS와 맞출 것)
+User-agent: *
+Allow: /
+Disallow: /login
+Disallow: /mypage
+Disallow: /edit-profile
+Disallow: /scraps
+Disallow: /admin
+Disallow: /submit
+Disallow: /my-submissions
+Disallow: /submission-queue
+Disallow: /register-meme
+Disallow: /search
+Disallow: /meme/*/edit
+
+Sitemap: https://109rhdqud.vercel.app/sitemap.xml
